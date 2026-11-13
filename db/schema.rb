@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_08_28_004330) do
+ActiveRecord::Schema[7.2].define(version: 2026_11_13_120100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -110,17 +110,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_28_004330) do
     t.index ["author_id"], name: "index_articles_on_author_id"
     t.index ["deleted_at"], name: "index_articles_on_deleted_at"
     t.index ["group_id"], name: "index_articles_on_group_id"
-  end
-
-  create_table "board_room_presences", id: :serial, force: :cascade do |t|
-    t.datetime "start_time", precision: nil
-    t.datetime "end_time", precision: nil
-    t.text "status"
-    t.integer "user_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "deleted_at", precision: nil
-    t.index ["user_id"], name: "index_board_room_presences_on_user_id"
   end
 
   create_table "books", force: :cascade do |t|
@@ -525,16 +514,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_28_004330) do
     t.index ["mail_alias_id"], name: "index_stored_mails_on_mail_alias_id"
   end
 
-  create_table "study_room_presences", force: :cascade do |t|
-    t.datetime "start_time", null: false
-    t.datetime "end_time", null: false
-    t.text "status", null: false
-    t.integer "user_id", null: false
-    t.datetime "deleted_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "users", id: :serial, force: :cascade do |t|
     t.string "email"
     t.string "username"
@@ -614,7 +593,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_08_28_004330) do
   add_foreign_key "article_comments", "articles"
   add_foreign_key "article_comments", "users", column: "author_id"
   add_foreign_key "articles", "groups"
-  add_foreign_key "board_room_presences", "users"
   add_foreign_key "form_responses", "users"
   add_foreign_key "forum_posts", "users", column: "author_id"
   add_foreign_key "forum_threads", "users", column: "author_id"
