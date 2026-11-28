@@ -17,8 +17,9 @@ class PhotoAlbumPolicy < ApplicationPolicy
     private
 
     def former_member_albums
+      last_end_date = leden_memberships.maximum(:end_date) || Date.current
       scope.visible_in_period(leden_memberships.minimum(:start_date).advance(months: -18),
-                              leden_memberships.maximum(:end_date).advance(months: 6))
+                              last_end_date.advance(months: 6))
     end
 
     def leden_memberships
@@ -26,7 +27,7 @@ class PhotoAlbumPolicy < ApplicationPolicy
     end
 
     def current_member?
-      leden_memberships.exists?(end_date: nil) || leden_memberships.maximum(:end_date).future?
+      leden_memberships.active.exists?
     end
   end
 

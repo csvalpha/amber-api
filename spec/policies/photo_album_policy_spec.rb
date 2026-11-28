@@ -87,6 +87,18 @@ RSpec.describe PhotoAlbumPolicy, type: :policy do
       it { expect(albums).to contain_exactly(public_album, alumni_album, old_album) }
     end
 
+    context 'when a membership has not started yet' do
+      before { create(:membership, user:, group: leden, start_date: 1.month.from_now, end_date: 1.year.from_now) }
+
+      it { expect(albums).to contain_exactly(public_album, alumni_album, recent_album) }
+    end
+
+    context 'when an open-ended membership has not started yet' do
+      before { create(:membership, user:, group: leden, start_date: 1.month.from_now, end_date: nil) }
+
+      it { expect(albums).to contain_exactly(public_album, alumni_album, recent_album) }
+    end
+
     context 'when only a member of another group' do
       before { create(:membership, user:, start_date: 1.year.ago, end_date: nil) }
 
