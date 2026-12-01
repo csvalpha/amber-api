@@ -26,6 +26,10 @@ module Form
     end
 
     def update_completed_status!
+      # A (soft) deleted response cannot be reloaded, which happens when its answers are destroyed
+      # together with it, for example by the SoftDeleteCleanupJob or UserArchiveJob
+      return false if destroyed? || deleted?
+
       tries ||= 3
       update(completed: complete)
     rescue ActiveRecord::StaleObjectError => e
