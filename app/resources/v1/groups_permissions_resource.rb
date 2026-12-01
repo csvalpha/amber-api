@@ -5,6 +5,6 @@ class V1::GroupsPermissionsResource < V1::ApplicationResource
 
   with_timestamps
 
-  has_one :permission
-  has_one :group
+  belongs_to :permission
+  belongs_to :group
 end

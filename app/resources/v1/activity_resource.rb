@@ -5,37 +5,29 @@ class V1::ActivityResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :title, :string
-  attribute :description, :string
+  attribute :title, :string, writable: true
+  attribute :description, :string, writable: true
   attribute :description_camofied, :string, writable: false do
     camofy(@object['description'])
   end
-  attribute :price, :float
-  attribute :location, :string
-  attribute :start_time, :datetime
-  attribute :end_time, :datetime
-  attribute :category, :string
-  attribute :publicly_visible, :boolean
+  attribute :price, :float, writable: true
+  attribute :location, :string, writable: true
+  attribute :start_time, :datetime, writable: true
+  attribute :end_time, :datetime, writable: true
+  attribute :category, :string, writable: true
+  attribute :publicly_visible, :boolean, writable: true
   attribute :cover_photo_url, :string, writable: false do
     @object.cover_photo.url
   end
-  attribute :cover_photo, :string, readable: false # Write-only for uploads
+  attribute :cover_photo, :string, readable: false, writable: true # Write-only for uploads
 
-  has_one :form, resource: V1::Form::FormResource
-  has_one :author, resource: V1::UserResource
-  has_one :group
+  belongs_to :form, resource: V1::Form::FormResource, writable: true
+  belongs_to :author, resource: V1::UserResource
+  belongs_to :group, writable: true
 
-  filter :upcoming, :boolean do
-    eq do |scope, value|
-      value ? scope.upcoming : scope
-    end
-  end
+  scope_filter(:upcoming, &:upcoming)
 
-  filter :closing, :boolean do
-    eq do |scope, value|
-      value ? scope.closing : scope
-    end
-  end
+  scope_filter(:closing, &:closing)
 
   filter :group, :integer do
     eq do |scope, value|

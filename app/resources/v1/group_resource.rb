@@ -5,61 +5,34 @@ class V1::GroupResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :name, :string do
-    writable { user_can_create_or_update? }
-  end
-  attribute :avatar_url, :string, writable: false do
+  attribute :name, :string, writable: :user_can_create_or_update?
+  attribute :avatar_url, :string do
     @object.avatar.url
   end
-  attribute :avatar_thumb_url, :string, writable: false do
+  attribute :avatar_thumb_url, :string do
     @object.avatar.thumb.url
   end
-  attribute :description, :string do
-    readable { current_user.present? }
-  end
-  attribute :description_camofied, :string, writable: false do
-    readable { current_user.present? }
+  attribute :description, :string, readable: :authenticated_user?, writable: true
+  attribute :description_camofied, :string, readable: :authenticated_user? do
     camofy(@object['description'])
   end
-  attribute :kind, :string do
-    readable { current_user.present? }
-    writable { user_can_create_or_update? }
-  end
-  attribute :recognized_at_gma, :date do
-    readable { current_user.present? }
-    writable { user_can_create_or_update? }
-  end
-  attribute :rejected_at_gma, :date do
-    readable { current_user.present? }
-    writable { user_can_create_or_update? }
-  end
-  attribute :administrative, :boolean do
-    readable { current_user.present? }
-    writable { user_can_create_or_update? }
-  end
-  attribute :avatar, :string, readable: false # Write-only for uploads
+  attribute :kind, :string, readable: :authenticated_user?, writable: :user_can_create_or_update?
+  attribute :recognized_at_gma, :string, readable: :authenticated_user?, writable: :user_can_create_or_update?
+  attribute :rejected_at_gma, :string, readable: :authenticated_user?, writable: :user_can_create_or_update?
+  attribute :administrative, :boolean, readable: :authenticated_user?, writable: :user_can_create_or_update?
+  attribute :avatar, :string, readable: false, writable: true # Write-only for uploads
 
-  has_many :users
+  to_many_through :users, resource: V1::UserResource
   has_many :memberships
   has_many :mail_aliases
-  has_many :permissions
+  to_many_through :permissions, resource: V1::PermissionResource, writable: :user_can_create_or_update?
   has_many :articles
 
-  filter :active, :boolean do
-    eq do |scope, value|
-      value ? scope.active : scope
-    end
-  end
+  scope_filter(:active, &:active)
 
   filter :kind, :string
 
   filter :administrative, :boolean
 
   searchable_fields :name
-
-  private
-
-  def user_can_create_or_update?
-    self.class.user_can_create_or_update?
-  end
 end

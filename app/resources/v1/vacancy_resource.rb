@@ -5,15 +5,15 @@ class V1::VacancyResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :title, :string
-  attribute :description, :string
+  attribute :title, :string, writable: true
+  attribute :description, :string, writable: true
   attribute :description_camofied, :string, writable: false do
     camofy(@object['description'])
   end
-  attribute :workload, :string
-  attribute :workload_peak, :string
-  attribute :contact, :string
-  attribute :deadline, :date
+  attribute :workload, :string, writable: true
+  attribute :workload_peak, :string, writable: true
+  attribute :contact, :string, writable: true
+  attribute :deadline, :date, writable: true
   attribute :author_name, :string, writable: false do
     @object.group ? @object.group.name : @object.author.full_name
   end
@@ -23,10 +23,10 @@ class V1::VacancyResource < V1::ApplicationResource
   attribute :cover_photo_url, :string, writable: false do
     @object.cover_photo.url
   end
-  attribute :cover_photo, :string, readable: false # Write-only
+  attribute :cover_photo, :string, readable: false, writable: true # Write-only
 
-  has_one :group
-  has_one :author, resource: V1::UserResource
+  belongs_to :group, writable: true
+  belongs_to :author, resource: V1::UserResource
 
   before_save only: [:create] do |model|
     model.author_id = current_user.id

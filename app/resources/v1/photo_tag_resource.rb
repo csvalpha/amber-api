@@ -5,12 +5,12 @@ class V1::PhotoTagResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :x, :float
-  attribute :y, :float
+  attribute :x, :float, writable: true
+  attribute :y, :float, writable: true
 
-  has_one :photo
-  has_one :author, resource: V1::UserResource
-  has_one :tagged_user, resource: V1::UserResource
+  belongs_to :photo, writable: true
+  belongs_to :author, resource: V1::UserResource
+  belongs_to :tagged_user, resource: V1::UserResource, writable: true
 
   before_save only: [:create] do |model|
     model.author_id = current_user.id

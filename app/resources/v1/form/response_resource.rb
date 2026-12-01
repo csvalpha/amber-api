@@ -7,16 +7,14 @@ class V1::Form::ResponseResource < V1::ApplicationResource
 
   attribute :completed, :boolean
 
-  has_one :user, resource: V1::UserResource
-  has_one :form, resource: V1::Form::FormResource
-  has_many :open_question_answers, resource: V1::Form::OpenQuestionAnswerResource
-  has_many :closed_question_answers, resource: V1::Form::ClosedQuestionAnswerResource
+  belongs_to :user, resource: V1::UserResource
+  belongs_to :form, resource: V1::Form::FormResource, writable: true
+  has_many :open_question_answers, resource: V1::Form::OpenQuestionAnswerResource, always_include_resource_ids: true
+  has_many :closed_question_answers, resource: V1::Form::ClosedQuestionAnswerResource, always_include_resource_ids: true
 
   def base_scope
     scope = super
-    if Graphiti.context[:action] == 'index'
-      scope = scope.includes(:open_question_answers, :closed_question_answers)
-    end
+    scope = scope.includes(:open_question_answers, :closed_question_answers) if index_action?
     scope
   end
 

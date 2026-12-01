@@ -5,21 +5,21 @@ class V1::Form::FormResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :respond_from, :datetime
-  attribute :respond_until, :datetime
+  attribute :respond_from, :datetime, writable: true
+  attribute :respond_until, :datetime, writable: true
   attribute :amount_of_responses, :integer, writable: false do
     @object.responses.completed.size
   end
   attribute :current_user_response_id, :integer, writable: false do
-    current_user_response&.id
+    current_user_response(@object)&.id
   end
   attribute :current_user_response_completed, :boolean, writable: false do
-    current_user_response&.completed
+    current_user_response(@object)&.completed
   end
 
-  has_many :responses, resource: V1::Form::ResponseResource
-  has_many :open_questions, resource: V1::Form::OpenQuestionResource
-  has_many :closed_questions, resource: V1::Form::ClosedQuestionResource
+  has_many :responses, resource: V1::Form::ResponseResource, always_include_resource_ids: true
+  has_many :open_questions, resource: V1::Form::OpenQuestionResource, always_include_resource_ids: true
+  has_many :closed_questions, resource: V1::Form::ClosedQuestionResource, always_include_resource_ids: true
 
   before_save only: [:create] do |model|
     model.author_id = current_user.id
@@ -27,15 +27,16 @@ class V1::Form::FormResource < V1::ApplicationResource
 
   def base_scope
     scope = super
-    if Graphiti.context[:action] == 'index'
-      scope = scope.includes(:responses, :open_questions, :closed_questions)
-    end
+    scope = scope.includes(:responses, :open_questions, :closed_questions) if index_action?
     scope
   end
 
   private
 
-  def current_user_response
-    @current_user_response ||= @object.responses.find_by(user_id: current_user&.id)
+  # Attribute blocks run in the serializer, so the form is passed in
+  def current_user_response(form)
+    return unless current_user
+
+    form.responses.find_by(user_id: current_user.id)
   end
 end

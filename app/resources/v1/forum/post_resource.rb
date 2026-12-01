@@ -5,13 +5,13 @@ class V1::Forum::PostResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :message, :string
+  attribute :message, :string, writable: true
   attribute :message_camofied, :string, writable: false do
     camofy(@object['message'])
   end
 
-  has_one :author, resource: V1::UserResource
-  has_one :thread, resource: V1::Forum::ThreadResource
+  belongs_to :author, resource: V1::UserResource
+  belongs_to :thread, resource: V1::Forum::ThreadResource, writable: true
 
   filter :thread, :integer
 

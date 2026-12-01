@@ -23,7 +23,18 @@ class V1::ApplicationController < ApplicationController
   def permitted_serializable_attributes
     @permitted_serializable_attributes ||= begin
       attrs = params[:attrs].presence || 'id'
-      attrs.split(',').map(&:to_sym)
+      attrs.split(',').map(&:to_sym) & readable_attributes_for(model_class)
+    end
+  end
+
+  # Attributes of `klass` the current user may read according to its
+  # Graphiti resource (the old `fetchable_fields`), evaluated for a new record.
+  def readable_attributes_for(klass)
+    resource_class = "V1::#{klass.name}Resource".safe_constantize
+    return [] unless resource_class
+
+    Graphiti.with_context(context, :show) do
+      resource_class.readable_attribute_names(klass.new)
     end
   end
 

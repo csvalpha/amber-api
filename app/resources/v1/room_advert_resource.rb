@@ -5,11 +5,11 @@ class V1::RoomAdvertResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :house_name, :string
-  attribute :contact, :string
-  attribute :location, :string
-  attribute :available_from, :date
-  attribute :description, :string
+  attribute :house_name, :string, writable: true
+  attribute :contact, :string, writable: true
+  attribute :location, :string, writable: true
+  attribute :available_from, :date, writable: true
+  attribute :description, :string, writable: true
   attribute :description_camofied, :string, writable: false do
     camofy(@object['description'])
   end
@@ -19,10 +19,10 @@ class V1::RoomAdvertResource < V1::ApplicationResource
   attribute :cover_photo_url, :string, writable: false do
     @object.cover_photo.url
   end
-  attribute :cover_photo, :string, readable: false # Write-only
-  attribute :publicly_visible, :boolean
+  attribute :cover_photo, :string, readable: false, writable: true # Write-only
+  attribute :publicly_visible, :boolean, writable: true
 
-  has_one :author, resource: V1::UserResource
+  belongs_to :author, resource: V1::UserResource
 
   before_save only: [:create] do |model|
     model.author_id = current_user.id

@@ -23,21 +23,17 @@ class V1::PhotoResource < V1::ApplicationResource
   attribute :exif_date_time_original, :datetime, writable: false
   attribute :exif_exposure_time, :string, writable: false
   attribute :exif_aperture_value, :string, writable: false
-  attribute :exif_iso_speed_ratings, :integer, writable: false
+  attribute :exif_iso_speed_ratings, :string, writable: false
   attribute :exif_copyright, :string, writable: false
   attribute :exif_lens_model, :string, writable: false
-  attribute :exif_focal_length, :string, writable: false
+  attribute :exif_focal_length, :integer, writable: false
 
-  filter :with_comments, :boolean do
-    eq { |scope, value| value ? scope.with_comments : scope }
-  end
+  scope_filter(:with_comments, &:with_comments)
 
-  filter :with_tags, :boolean do
-    eq { |scope, value| value ? scope.with_tags : scope }
-  end
+  scope_filter(:with_tags, &:with_tags)
 
-  has_one :photo_album
-  has_one :uploader, resource: V1::UserResource
+  belongs_to :photo_album
+  belongs_to :uploader, resource: V1::UserResource
   has_many :comments, resource: V1::PhotoCommentResource
   has_many :tags, resource: V1::PhotoTagResource
 end

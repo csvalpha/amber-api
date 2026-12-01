@@ -5,13 +5,13 @@ class V1::ArticleResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :title, :string
-  attribute :content, :string
-  attribute :publicly_visible, :boolean
+  attribute :title, :string, writable: true
+  attribute :content, :string, writable: true
+  attribute :publicly_visible, :boolean, writable: true
   attribute :content_camofied, :string, writable: false do
     camofy(@object['content'])
   end
-  attribute :cover_photo, :string, readable: false # Write-only for uploads
+  attribute :cover_photo, :string, readable: false, writable: true # Write-only for uploads
   attribute :amount_of_comments, :integer, writable: false do
     @object.comments.size
   end
@@ -24,10 +24,10 @@ class V1::ArticleResource < V1::ApplicationResource
   attribute :avatar_thumb_url, :string, writable: false do
     @object.group ? @object.group.avatar.thumb.url : @object.author.avatar.thumb.url
   end
-  attribute :pinned, :boolean, writable: -> { self.class.update_permission? }
+  attribute :pinned, :boolean, writable: :class_update_permission?
 
-  has_one :author, resource: V1::UserResource
-  has_one :group
+  belongs_to :author, resource: V1::UserResource
+  belongs_to :group, writable: true
   has_many :comments, resource: V1::ArticleCommentResource
 
   searchable_fields :title, :content

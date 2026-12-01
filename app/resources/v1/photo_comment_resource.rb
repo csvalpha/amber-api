@@ -5,10 +5,10 @@ class V1::PhotoCommentResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :content, :string
+  attribute :content, :string, writable: true
 
-  has_one :photo
-  has_one :author, resource: V1::UserResource
+  belongs_to :photo, writable: true
+  belongs_to :author, resource: V1::UserResource
 
   before_save only: [:create] do |model|
     model.author_id = current_user.id

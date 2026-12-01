@@ -5,163 +5,79 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
 
   with_timestamps
 
-  # Basic attributes (always visible)
-  attribute :username, :string, writable: false
-  attribute :first_name, :string, writable: -> { user_can_create_or_update? }
-  attribute :last_name_prefix, :string, writable: -> { user_can_create_or_update? }
-  attribute :last_name, :string, writable: -> { user_can_create_or_update? }
-  attribute :full_name, :string, writable: false
-  attribute :nickname, :string
+  # Writable/readable rules mirror the old jsonapi-resources
+  # `creatable_fields` and `fetchable_fields`. Readable guards receive the
+  # serialized user, writable guards look at the user being updated
+  # (`writing_record`, set by the controller).
 
-  # Avatar attributes (always visible)
-  attribute :avatar_url, :string, writable: false do
+  # Always visible
+  attribute :username, :string
+  attribute :first_name, :string, writable: :user_can_create_or_update?
+  attribute :last_name_prefix, :string, writable: :user_can_create_or_update?
+  attribute :last_name, :string, writable: :user_can_create_or_update?
+  attribute :full_name, :string
+  attribute :nickname, :string, writable: true
+  attribute :avatar_url, :string do
     @object.avatar.url
   end
-  attribute :avatar_thumb_url, :string, writable: false do
+  attribute :avatar_thumb_url, :string do
     @object.avatar.thumb.url
   end
-  attribute :avatar, :string, readable: false # Write-only for uploads
+  attribute :avatar, :string, readable: false, writable: true # Write-only for uploads
 
-  # Conditional attributes - only visible if update_or_me?
-  attribute :login_enabled, :boolean do
-    readable { update_or_me? }
-    writable { user_can_create_or_update? && !me? }
-  end
-  attribute :otp_required, :boolean do
-    readable { update_or_me? }
-    writable { me? }
-  end
-  attribute :activated_at, :datetime do
-    readable { update_or_me? }
-    writable false
-  end
-  attribute :emergency_contact, :string do
-    readable { update_or_me? }
-  end
-  attribute :emergency_number, :string do
-    readable { update_or_me? }
-  end
-  attribute :ifes_data_sharing_preference, :string do
-    readable { update_or_me? }
-    writable { me? }
-  end
-  attribute :info_in_almanak, :boolean do
-    readable { update_or_me? }
-    writable { me? }
-  end
-  attribute :almanak_subscription_preference, :string do
-    readable { update_or_me? }
-  end
-  attribute :digtus_subscription_preference, :string do
-    readable { update_or_me? }
-  end
-  attribute :user_details_sharing_preference, :string do
-    readable { update_or_me? }
-    writable { me? }
-  end
-  attribute :allow_sofia_sharing, :boolean do
-    readable { update_or_me? }
-    writable { me? }
-  end
-  attribute :sidekiq_access, :boolean do
-    readable { update_or_me? }
-    writable { me? }
-  end
-  attribute :setup_complete, :boolean do
-    readable { update_or_me? }
-    writable { me? }
-  end
+  # Visible to users with update permission and the user themself
+  attribute :login_enabled, :boolean, readable: :update_or_me?, writable: :can_toggle_login?
+  attribute :otp_required, :boolean, readable: :update_or_me?, writable: :writing_me?
+  attribute :activated_at, :datetime, readable: :update_or_me?
+  attribute :emergency_contact, :string, readable: :update_or_me?, writable: true
+  attribute :emergency_number, :string, readable: :update_or_me?, writable: true
+  attribute :ifes_data_sharing_preference, :boolean, readable: :update_or_me?, writable: :writing_me?
+  attribute :info_in_almanak, :boolean, readable: :update_or_me?, writable: :writing_me?
+  attribute :almanak_subscription_preference, :string, readable: :update_or_me?, writable: true
+  attribute :digtus_subscription_preference, :string, readable: :update_or_me?, writable: true
+  attribute :user_details_sharing_preference, :string, readable: :update_or_me?, writable: :writing_me?
+  attribute :allow_sofia_sharing, :boolean, readable: :update_or_me?, writable: :writing_me?
+  attribute :sidekiq_access, :boolean, readable: :update_or_me?, writable: :writing_me?
+  attribute :setup_complete, :boolean, readable: :update_or_me?, writable: :writing_me?
 
-  # Attributes visible if read_or_me?
-  attribute :picture_publication_preference, :string do
-    readable { read_or_me? }
-    writable { me? }
-  end
+  attribute :picture_publication_preference, :string, readable: :read_or_me?, writable: :writing_me?
 
-  # Attributes visible if read_user_details? (and not sofia)
-  attribute :email, :string do
-    readable { read_user_details_or_sofia? }
-  end
-  attribute :birthday, :date do
-    readable { read_user_details_or_sofia? }
-    writable { user_can_create_or_update? }
-  end
-  attribute :address, :string do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :postcode, :string do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :city, :string do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :phone_number, :string do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :food_preferences, :string do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :vegetarian, :boolean do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :study, :string do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :start_study, :integer do
-    readable { read_user_details? && !application_is_sofia? }
-  end
-  attribute :trailer_drivers_license, :boolean do
-    readable { read_user_details? && !application_is_sofia? }
-  end
+  # Personal details, depending on the user's sharing preference
+  attribute :email, :string, readable: :read_user_details_or_sofia?, writable: true
+  attribute :birthday, :date, readable: :read_user_details_or_sofia?, writable: :user_can_create_or_update?
+  attribute :address, :string, readable: :read_user_details_not_sofia?, writable: true
+  attribute :postcode, :string, readable: :read_user_details_not_sofia?, writable: true
+  attribute :city, :string, readable: :read_user_details_not_sofia?, writable: true
+  attribute :phone_number, :string, readable: :read_user_details_not_sofia?, writable: true
+  attribute :food_preferences, :string, readable: :read_user_details_not_sofia?, writable: true
+  attribute :vegetarian, :boolean, readable: :read_user_details_not_sofia?, writable: true
+  attribute :study, :string, readable: :read_user_details_not_sofia?, writable: true
+  attribute :start_study, :date, readable: :read_user_details_not_sofia?, writable: true
+  attribute :trailer_drivers_license, :boolean, readable: :read_user_details_not_sofia?, writable: true
 
-  # iCal attributes (only me)
-  attribute :ical_secret_key, :string do
-    readable { me? }
-    writable false
-  end
-  attribute :ical_categories, :array do
-    readable { me? }
-    writable { me? }
-  end
-
-  # Password (write-only)
-  attribute :password, :string, readable: false do
-    writable { me? }
-  end
+  # Only for the user themself
+  attribute :ical_secret_key, :string, readable: :me?
+  attribute :ical_categories, :array_of_strings, readable: :me?, writable: :writing_me?
+  attribute :password, :string, readable: false, writable: :writing_me?
 
   # Relationships
-  has_many :groups
-  has_many :active_groups, resource: V1::GroupResource
+  to_many_through :groups, resource: V1::GroupResource
+  to_many_through :active_groups, resource: V1::GroupResource
   has_many :memberships
   has_many :mail_aliases
-  has_many :mandates, resource: V1::Debit::MandateResource
-  has_many :group_mail_aliases, resource: V1::MailAliasResource
-  has_many :permissions
-  has_many :photos
-  has_many :user_permissions, resource: V1::PermissionsUsersResource
+  has_many :mandates, resource: V1::Debit::MandateResource, always_include_resource_ids: true
+  to_many_through :group_mail_aliases, resource: V1::MailAliasResource
+  to_many_through :permissions, resource: V1::PermissionResource
+  to_many_through :photos, resource: V1::PhotoResource
+  to_many_through :user_permissions, resource: V1::PermissionResource, writable: :user_can_create_or_update?
 
   # Filters
-  filter :upcoming_birthdays, :boolean do
-    eq do |scope, value|
-      next scope unless value
-
-      upcoming_birthdays = scope.upcoming_birthdays
-      scope.find_each do |record|
-        unless read_user_details_for_record?(record)
-          upcoming_birthdays = upcoming_birthdays.where.not(id: record.id)
-        end
-      end
-      upcoming_birthdays
-    end
+  scope_filter(:upcoming_birthdays) do |scope|
+    hidden_ids = scope.reject { |user| read_user_details?(user) }.map(&:id)
+    scope.upcoming_birthdays.where.not(id: hidden_ids)
   end
 
-  filter :me, :boolean do
-    eq do |scope, value|
-      next scope unless value
-
-      scope.where(id: current_user_or_application&.id)
-    end
-  end
+  scope_filter(:me) { |scope| scope.where(id: current_user_or_application&.id) }
 
   filter :group, :string do
     eq do |scope, value|
@@ -173,8 +89,7 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
 
   # Callbacks
   before_save only: [:create] do |model|
-    model.activation_token = User.activation_token_hash[:activation_token]
-    model.activation_token_valid_till = User.activation_token_hash[:activation_token_valid_till]
+    model.assign_attributes(User.activation_token_hash)
     model.username = model.generate_username
   end
 
@@ -185,53 +100,52 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
   # Scope with eager loading for index
   def base_scope
     scope = super
-    if Graphiti.context[:action] == 'index'
-      scope = scope.includes(:mandates)
-    end
+    scope = scope.includes(:mandates) if index_action?
     scope
   end
 
   private
 
-  def read_or_me?
-    read_permission? || me?
+  # Readable guards (receive the serialized user)
+  def me?(model)
+    current_user.present? && model == current_user
   end
 
-  def read_user_details?
+  def update_or_me?(model)
+    self.class.update_permission? || me?(model)
+  end
+
+  def read_or_me?(model)
+    read_permission?(model) || me?(model)
+  end
+
+  def read_user_details?(model)
     return false unless current_user
 
-    @object.user_details_sharing_preference == 'all_users' ||
-      (read_or_me? && @object.user_details_sharing_preference == 'members_only') ||
-      me? || update_or_me?
+    model.user_details_sharing_preference == 'all_users' ||
+      (read_or_me?(model) && model.user_details_sharing_preference == 'members_only') ||
+      update_or_me?(model)
   end
 
-  def read_user_details_or_sofia?
-    read_user_details? ||
-      (application_is_sofia? && @object.allow_sofia_sharing)
+  def read_user_details_or_sofia?(model)
+    (read_user_details?(model) && !application_is_sofia?) ||
+      (application_is_sofia? && model.allow_sofia_sharing)
   end
 
-  def read_user_details_for_record?(record)
-    record.user_details_sharing_preference == 'all_users' ||
-      ((self.class.read_permission? || record == current_user) &&
-       record.user_details_sharing_preference == 'members_only') ||
-      record == current_user || self.class.update_permission?
+  def read_user_details_not_sofia?(model)
+    read_user_details?(model) && !application_is_sofia?
+  end
+
+  # Writable guards (no arguments; look at the user being updated)
+  def writing_me?
+    current_user.present? && writing_record == current_user
+  end
+
+  def can_toggle_login?
+    user_can_create_or_update? && !writing_me?
   end
 
   def application_is_sofia?
-    return false unless context&.key?(:application) && Graphiti.context[:application]
-
-    Graphiti.context[:application].scopes.to_a.include?('sofia')
-  end
-
-  def update_or_me?
-    self.class.update_permission? || me?
-  end
-
-  def me?
-    @object == current_user
-  end
-
-  def user_can_create_or_update?
-    self.class.user_can_create_or_update?
+    current_application.present? && current_application.scopes.to_a.include?('sofia')
   end
 end

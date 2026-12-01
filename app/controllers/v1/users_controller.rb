@@ -1,36 +1,14 @@
 class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/ClassLength
   include SpreadsheetHelper
 
-  before_action :doorkeeper_authorize!, except: %i[activate_account reset_password show]
+  include GraphitiCrud
+
+  before_action :doorkeeper_authorize!, except: %i[activate_account reset_password]
   before_action :set_model, only: %i[update archive activate_account
                                      resend_activation_mail generate_otp_secret
                                      activate_otp]
 
-  # Graphiti CRUD actions
-  def index
-    Graphiti.with_context(context, action_name.to_sym) do
-      users = V1::UserResource.all(params)
-      render json: users.to_jsonapi
-    end
-  end
-
-  def show
-    Graphiti.with_context(context, action_name.to_sym) do
-      user = V1::UserResource.find(params)
-      render json: user.to_jsonapi
-    end
-  end
-
-  def create
-    Graphiti.with_context(context, action_name.to_sym) do
-      user = V1::UserResource.build(params)
-      if user.save
-        render json: user.to_jsonapi, status: :created
-      else
-        render json: user.errors.to_jsonapi, status: :unprocessable_entity
-      end
-    end
-  end
+  graphiti_resource V1::UserResource
 
   def update
     password = params.dig('data', 'attributes', 'password')
@@ -39,14 +17,7 @@ class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/
       render json: old_password_invalid_error, status: :unprocessable_entity
     else
       remove_password_from_params_when_blank?
-      Graphiti.with_context(context, action_name.to_sym) do
-        user = V1::UserResource.find(params)
-        if user.update_attributes
-          render json: user.to_jsonapi
-        else
-          render json: user.errors.to_jsonapi, status: :unprocessable_entity
-        end
-      end
+      super
     end
   end
 
@@ -133,10 +104,6 @@ class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/
                    errors: import.errors }
   end
 
-  def context
-    super.merge(model: @model)
-  end
-
   private
 
   def excluded_display_properties
@@ -179,7 +146,8 @@ class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/
   end
 
   def remove_password_from_params_when_blank?
-    params[:data][:attributes].delete(:password) if params[:data][:attributes][:password].blank?
+    attributes = params.dig(:data, :attributes)
+    attributes.delete(:password) if attributes && attributes[:password].blank?
   end
 
   def nextcloud_groups

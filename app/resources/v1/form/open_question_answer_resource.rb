@@ -5,8 +5,8 @@ class V1::Form::OpenQuestionAnswerResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :answer, :string
+  attribute :answer, :string, writable: true
 
-  has_one :response, resource: V1::Form::ResponseResource
-  has_one :question, resource: V1::Form::OpenQuestionResource
+  belongs_to :response, resource: V1::Form::ResponseResource, writable: true
+  belongs_to :question, resource: V1::Form::OpenQuestionResource, writable: true
 end

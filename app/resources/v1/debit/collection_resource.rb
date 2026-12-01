@@ -5,11 +5,11 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :name, :string
-  attribute :date, :date
-  attribute :import_file, :string, readable: false # Write-only
+  attribute :name, :string, writable: true
+  attribute :date, :date, writable: true
+  attribute :import_file, :string, readable: false, writable: true # Write-only
 
-  has_one :author, resource: V1::UserResource
+  belongs_to :author, resource: V1::UserResource
   has_many :transactions, resource: V1::Debit::TransactionResource
 
   searchable_fields :name
@@ -19,6 +19,6 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
   end
 
   after_commit only: [:create] do |model|
-    CollectionImportJob.perform_later(model.import_file, model, Graphiti.context[:user])
+    CollectionImportJob.perform_later(model.import_file, model, current_user)
   end
 end

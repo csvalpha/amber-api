@@ -5,6 +5,6 @@ class V1::Form::ClosedQuestionAnswerResource < V1::ApplicationResource
 
   with_timestamps
 
-  has_one :response, resource: V1::Form::ResponseResource
-  has_one :option, resource: V1::Form::ClosedQuestionOptionResource
+  belongs_to :response, resource: V1::Form::ResponseResource, writable: true
+  belongs_to :option, resource: V1::Form::ClosedQuestionOptionResource, writable: true
 end

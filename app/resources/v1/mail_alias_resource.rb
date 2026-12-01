@@ -5,18 +5,15 @@ class V1::MailAliasResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :email, :string
-  attribute :moderation_type, :string
-  attribute :description, :string
-  attribute :smtp_enabled, :boolean
-  attribute :last_received_at, :datetime do
-    readable { update_permission? }
-    writable false
-  end
+  attribute :email, :string, writable: true
+  attribute :moderation_type, :string, writable: true
+  attribute :description, :string, writable: true
+  attribute :smtp_enabled, :boolean, writable: true
+  attribute :last_received_at, :datetime, readable: :model_update_permission?
 
-  has_one :group
-  has_one :user, resource: V1::UserResource
-  has_one :moderator_group, resource: V1::GroupResource
+  belongs_to :group, writable: true
+  belongs_to :user, resource: V1::UserResource, writable: true
+  belongs_to :moderator_group, resource: V1::GroupResource, writable: true
 
   searchable_fields :email, :description
 end

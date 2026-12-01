@@ -35,6 +35,7 @@ Rails.application.routes.draw do
       member do
         post :dropzone
         get :zip
+        get :photos, to: 'photos#album_photos'
       end
     end
     resources :photo_comments

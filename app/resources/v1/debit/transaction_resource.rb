@@ -5,11 +5,11 @@ class V1::Debit::TransactionResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :description, :string
-  attribute :amount, :float
+  attribute :description, :string, writable: true
+  attribute :amount, :float, writable: true
 
-  has_one :collection, resource: V1::Debit::CollectionResource
-  has_one :user, resource: V1::UserResource
+  belongs_to :collection, resource: V1::Debit::CollectionResource, writable: true
+  belongs_to :user, resource: V1::UserResource, writable: true
 
   filter :collection, :integer
 

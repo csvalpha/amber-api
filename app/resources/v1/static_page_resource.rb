@@ -8,25 +8,27 @@ class V1::StaticPageResource < V1::ApplicationResource
   # Override id attribute to accept string slugs instead of just integers
   attribute :id, :string
 
-  attribute :title, :string
-  attribute :content, :string
+  attribute :title, :string, writable: true
+  attribute :content, :string, writable: true
   attribute :content_camofied, :string, writable: false do
     camofy(@object['content'])
   end
   attribute :slug, :string, writable: false
-  attribute :publicly_visible, :boolean
-  attribute :category, :string
+  attribute :publicly_visible, :boolean, writable: true
+  attribute :category, :string, writable: true
 
   searchable_fields :title, :content
 
   # Support friendly_id slugs for lookup by ID
   filter :id, :string do
     eq do |scope, value|
-      # Use FriendlyId to find by slug or numeric ID
-      record = scope.friendly.find(value)
-      scope.where(id: record.id)
-    rescue ActiveRecord::RecordNotFound
-      scope.none
+      # Accept FriendlyId slugs as well as numeric ids
+      ids = Array(value).filter_map do |key|
+        scope.friendly.find(key).id
+      rescue ActiveRecord::RecordNotFound
+        nil
+      end
+      scope.where(id: ids)
     end
   end
 

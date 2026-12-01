@@ -5,12 +5,13 @@ class V1::PollResource < V1::ApplicationResource
 
   with_timestamps
 
-  has_one :form, resource: V1::Form::FormResource
-  has_one :author, resource: V1::UserResource
+  belongs_to :form, resource: V1::Form::FormResource, writable: true
+  belongs_to :author, resource: V1::UserResource
 
   filter :search, :string do
     eq do |scope, value|
-      scope.joins(form: :closed_questions).where('form_closed_questions.question ILIKE ?', "%#{value}%")
+      scope.joins(form: :closed_questions)
+           .where('form_closed_questions.question ILIKE ?', "%#{Array(value).first}%")
     end
   end
 

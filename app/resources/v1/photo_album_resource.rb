@@ -5,17 +5,15 @@ class V1::PhotoAlbumResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :title, :string
-  attribute :date, :date
-  attribute :publicly_visible, :boolean
+  attribute :title, :string, writable: true
+  attribute :date, :date, writable: true
+  attribute :publicly_visible, :boolean, writable: true
 
-  filter :without_photo_tags, :boolean do
-    eq { |scope, value| value ? scope.without_photo_tags : scope }
-  end
+  scope_filter(:without_photo_tags, &:without_photo_tags)
 
   has_many :photos
-  has_one :author, resource: V1::UserResource
-  has_one :group
+  belongs_to :author, resource: V1::UserResource
+  belongs_to :group, writable: true
 
   searchable_fields :title
 

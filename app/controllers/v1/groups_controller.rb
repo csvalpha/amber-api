@@ -3,7 +3,6 @@
 class V1::GroupsController < V1::ApplicationController
   include GraphitiCrud
 
-  before_action :doorkeeper_authorize!, except: %i[index show]
   before_action :set_model, only: %i[export]
 
   graphiti_resource V1::GroupResource
@@ -35,7 +34,7 @@ class V1::GroupsController < V1::ApplicationController
   def permitted_serializable_user_attributes
     @permitted_serializable_user_attributes ||= begin
       attrs = params[:user_attrs].presence || 'id'
-      attrs.split(',').map(&:to_sym)
+      attrs.split(',').map(&:to_sym) & readable_attributes_for(User)
     end
   end
 end

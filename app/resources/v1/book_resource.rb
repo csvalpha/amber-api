@@ -5,11 +5,11 @@ class V1::BookResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :title, :string
-  attribute :author, :string
-  attribute :description, :string
-  attribute :isbn, :string
-  attribute :cover_photo, :string, readable: false # Write-only
+  attribute :title, :string, writable: true
+  attribute :author, :string, writable: true
+  attribute :description, :string, writable: true
+  attribute :isbn, :string, writable: true
+  attribute :cover_photo, :string, readable: false, writable: true # Write-only
   attribute :cover_photo_url, :string, writable: false do
     @object.cover_photo.url
   end

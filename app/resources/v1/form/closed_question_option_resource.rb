@@ -5,17 +5,15 @@ class V1::Form::ClosedQuestionOptionResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :option, :string
-  attribute :position, :integer
+  attribute :option, :string, writable: true
+  attribute :position, :integer, writable: true
 
-  has_one :question, resource: V1::Form::ClosedQuestionResource
-  has_many :answers, resource: V1::Form::ClosedQuestionAnswerResource
+  belongs_to :question, resource: V1::Form::ClosedQuestionResource, writable: true
+  has_many :answers, resource: V1::Form::ClosedQuestionAnswerResource, always_include_resource_ids: true
 
   def base_scope
     scope = super
-    if Graphiti.context[:action] == 'index'
-      scope = scope.includes(:answers)
-    end
+    scope = scope.includes(:answers) if index_action?
     scope
   end
 end

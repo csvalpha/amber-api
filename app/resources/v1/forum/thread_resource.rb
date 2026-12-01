@@ -5,8 +5,8 @@ class V1::Forum::ThreadResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :title, :string
-  attribute :closed_at, :datetime, writable: -> { self.class.user_can_create_or_update? }
+  attribute :title, :string, writable: true
+  attribute :closed_at, :datetime, writable: :user_can_create_or_update?
   attribute :amount_of_posts, :integer, writable: false do
     @object.posts.size
   end
@@ -14,8 +14,8 @@ class V1::Forum::ThreadResource < V1::ApplicationResource
     @object.read?(current_user)
   end
 
-  has_one :author, resource: V1::UserResource
-  has_one :category, resource: V1::Forum::CategoryResource
+  belongs_to :author, resource: V1::UserResource
+  belongs_to :category, resource: V1::Forum::CategoryResource, writable: true
   has_many :posts, resource: V1::Forum::PostResource
 
   filter :category, :integer

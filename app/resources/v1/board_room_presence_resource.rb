@@ -5,23 +5,17 @@ class V1::BoardRoomPresenceResource < V1::ApplicationResource
 
   with_timestamps
 
-  attribute :start_time, :datetime
-  attribute :end_time, :datetime
-  attribute :status, :string
+  attribute :start_time, :datetime, writable: true
+  attribute :end_time, :datetime, writable: true
+  attribute :status, :string, writable: true
 
-  has_one :user, resource: V1::UserResource
+  belongs_to :user, resource: V1::UserResource
 
-  filter :current, :boolean do
-    eq { |scope, value| value ? scope.current : scope }
-  end
+  scope_filter(:current, &:current)
 
-  filter :future, :boolean do
-    eq { |scope, value| value ? scope.future : scope }
-  end
+  scope_filter(:future, &:future)
 
-  filter :current_and_future, :boolean do
-    eq { |scope, value| value ? scope.current_and_future : scope }
-  end
+  scope_filter(:current_and_future, &:current_and_future)
 
   before_save only: [:create] do |model|
     model.user_id = current_user.id

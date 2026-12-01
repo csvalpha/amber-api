@@ -5,6 +5,6 @@ class V1::PermissionsUsersResource < V1::ApplicationResource
 
   with_timestamps
 
-  has_one :permission
-  has_one :user, resource: V1::UserResource
+  belongs_to :permission
+  belongs_to :user, resource: V1::UserResource
 end
