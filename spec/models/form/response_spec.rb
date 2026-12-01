@@ -187,6 +187,20 @@ RSpec.describe Form::Response do
       end
     end
 
+    describe 'when the response is soft-deleted' do
+      before do
+        response.destroy
+        allow(response).to receive(:reload)
+      end
+
+      it { expect(response.update_completed_status!).to be false }
+
+      it do
+        response.update_completed_status!
+        expect(response).not_to have_received(:reload)
+      end
+    end
+
     describe 'when having 3 repeating race conditions' do
       before do
         @times_called = 0
@@ -243,6 +257,25 @@ RSpec.describe Form::Response do
       end
 
       it { expect(described_class.with_deleted.exists?(response.id)).to be false }
+    end
+
+    describe 'when soft-deleted with answers' do
+      subject(:response) { create(:response, form: open_question.form) }
+
+      let(:open_question) { create(:open_question) }
+      let(:answer) { create(:open_question_answer, response:, question: open_question) }
+
+      before do
+        answer
+        response.reload.destroy
+      end
+
+      it { expect { response.really_destroy! }.not_to raise_error }
+
+      it do
+        response.really_destroy!
+        expect(Form::OpenQuestionAnswer.with_deleted.exists?(answer.id)).to be false
+      end
     end
   end
 
