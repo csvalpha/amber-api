@@ -542,16 +542,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.index ["mail_alias_id"], name: "index_stored_mails_on_mail_alias_id"
   end
 
-  create_table "study_room_presences", force: :cascade do |t|
-    t.datetime "start_time", null: false
-    t.datetime "end_time", null: false
-    t.text "status", null: false
-    t.integer "user_id", null: false
-    t.datetime "deleted_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "users", id: :serial, force: :cascade do |t|
     t.string "email"
     t.string "username"
