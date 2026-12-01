@@ -39,6 +39,32 @@ RSpec.describe UserArchiveJob do
       it { expect { job }.to change { Debit::Collection.last.author }.from(user).to(archive_user) }
     end
 
+    describe 'timestamps used for sorting are kept' do
+      let(:updated_at) { 1.month.ago.change(usec: 0) }
+      let(:activity) { create(:activity, :with_form, author: user) }
+      let(:form) { activity.form }
+      let(:response) { create(:response, user:) }
+      let(:thread) { create(:thread) }
+      let(:photo) { create(:photo) }
+
+      before do
+        archive_user
+        create(:post, author: user, thread:)
+        create(:photo_tag, photo:, tagged_user: user)
+        [activity, form, response, response.form, thread, thread.category, photo].each do |record|
+          record.update_columns(updated_at:) # rubocop:disable Rails/SkipsModelValidations
+        end
+      end
+
+      it { expect { job }.not_to(change { activity.reload.updated_at }) }
+      it { expect { job }.not_to(change { form.reload.updated_at }) }
+      it { expect { job }.not_to(change { response.reload.updated_at }) }
+      it { expect { job }.not_to(change { response.form.reload.updated_at }) }
+      it { expect { job }.not_to(change { thread.reload.updated_at }) }
+      it { expect { job }.not_to(change { thread.category.reload.updated_at }) }
+      it { expect { job }.not_to(change { photo.reload.updated_at }) }
+    end
+
     describe 'other entities are destroyed' do
       before do
         create(:board_room_presence, user:)

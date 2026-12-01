@@ -9,9 +9,14 @@ class UserArchiveJob < ApplicationJob
 
     user = User.find(user_id)
 
-    destroy_soft_deleted_entities(user)
-    migrate_keep_entities(user)
-    user.really_destroy!
+    # Archiving a user should not look like activity on the records it touches. Updating timestamps
+    # (directly, or through touch: true on associations such as a forum post on its thread) would
+    # change the order of forms, responses and forum threads that are sorted on updated_at.
+    ActiveRecord::Base.no_touching do
+      destroy_soft_deleted_entities(user)
+      migrate_keep_entities(user)
+      user.really_destroy!
+    end
   end
 
   private
@@ -51,13 +56,12 @@ class UserArchiveJob < ApplicationJob
     keep_entities.map { |entity| [entity, entity_key(entity)] } + delete_entities
   end
 
+  # update_columns leaves updated_at alone and skips callbacks, so the records keep their place
+  # when sorted on updated_at and no other records (such as the form of an activity) are changed
   def migrate_keep_entity_records(key, records)
+    archive_user_id = global_archive_user.id
     records.each do |r|
-      unless r.update({ key => global_archive_user })
-        raise ActiveRecord::RecordInvalid.new(r),
-              "Failed to update #{r.class} record (ID: #{r.id})"
-      end
-
+      r.update_columns("#{key}_id" => archive_user_id) # rubocop:disable Rails/SkipsModelValidations
       r.versions.destroy_all
     end
   end
