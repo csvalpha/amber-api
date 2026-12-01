@@ -6,13 +6,34 @@ class PhotoAlbum < ApplicationRecord
   belongs_to :author, class_name: 'User'
   belongs_to :group, optional: true
 
-  validates :title, presence: true
-  validates :publicly_visible, inclusion: [true, false]
+  # public: everyone, alumni: everyone with read permission,
+  # members: only users who were a member around the date of the album
+  VISIBILITIES = %w[public alumni members].freeze
 
-  scope :publicly_visible, -> { where(publicly_visible: true) }
+  validates :title, presence: true
+  validates :visibility, inclusion: { in: VISIBILITIES }
+
+  scope :publicly_visible, -> { where(visibility: 'public') }
+
+  scope :visible_in_period, lambda { |from, to|
+    where(visibility: %w[public alumni]).or(
+      where('COALESCE(photo_albums.date, CAST(photo_albums.created_at AS date)) BETWEEN ? AND ?', from, to)
+    )
+  }
 
   scope :without_photo_tags, lambda {
-    where.not(id: Photo.joins(:tags).select(:photo_album_id).distinct)
+    tag_percentage_threshold = 0.85
+    qualifying_album_ids_subquery = unscoped
+                                    .joins(:photos)
+                                    .left_joins(photos: :tags)
+                                    .group('photo_albums.id')
+                                    .having(
+                                      'COALESCE(COUNT(DISTINCT photo_tags.photo_id), 0) * 1.0 / ' \
+                                      'NULLIF(COUNT(DISTINCT photos.id), 0) < ?',
+                                      tag_percentage_threshold
+                                    )
+                                    .select('photo_albums.id')
+    where(id: qualifying_album_ids_subquery)
   }
 
   def owners
@@ -26,7 +47,7 @@ class PhotoAlbum < ApplicationRecord
   def to_zip
     temp_file = Tempfile.new('test.zip')
 
-    Zip::File.open(temp_file.path, Zip::File::CREATE) do |file|
+    Zip::File.open(temp_file.path, create: true) do |file|
       photos.each do |photo|
         file.add("#{photo.id}.#{photo.image.file.extension}", photo.image.path)
       end
