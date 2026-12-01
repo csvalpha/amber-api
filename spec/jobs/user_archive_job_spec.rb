@@ -65,6 +65,17 @@ RSpec.describe UserArchiveJob do
       it { expect { job }.not_to(change { photo.reload.updated_at }) }
     end
 
+    describe 'invalid keep entities' do
+      let(:article) { create(:article, author: user) }
+
+      before do
+        archive_user
+        article.update_columns(title: '') # rubocop:disable Rails/SkipsModelValidations
+      end
+
+      it { expect { job }.to raise_error(ActiveRecord::RecordInvalid) }
+    end
+
     describe 'other entities are destroyed' do
       before do
         create(:board_room_presence, user:)

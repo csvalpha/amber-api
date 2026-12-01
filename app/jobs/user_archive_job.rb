@@ -56,12 +56,18 @@ class UserArchiveJob < ApplicationJob
     keep_entities.map { |entity| [entity, entity_key(entity)] } + delete_entities
   end
 
-  # update_columns leaves updated_at alone and skips callbacks, so the records keep their place
-  # when sorted on updated_at and no other records (such as the form of an activity) are changed
+  # The record is validated as before, but written with update_columns, which leaves updated_at
+  # alone and skips callbacks. That way the records keep their place when sorted on updated_at
+  # and no other records (such as the form of an activity) are changed.
   def migrate_keep_entity_records(key, records)
-    archive_user_id = global_archive_user.id
     records.each do |r|
-      r.update_columns("#{key}_id" => archive_user_id) # rubocop:disable Rails/SkipsModelValidations
+      r.assign_attributes(key => global_archive_user)
+      unless r.valid?
+        raise ActiveRecord::RecordInvalid.new(r),
+              "Failed to update #{r.class} record (ID: #{r.id})"
+      end
+
+      r.update_columns("#{key}_id" => r.public_send("#{key}_id")) # rubocop:disable Rails/SkipsModelValidations
       r.versions.destroy_all
     end
   end
