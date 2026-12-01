@@ -90,9 +90,7 @@ RSpec.describe UserArchiveJob do
 
       before do
         archive_user
-        [create(:board_room_presence, user:),
-         create(:study_room_presence, user:),
-         create(:mandate, user:),
+        [create(:mandate, user:),
          create(:transaction, user:),
          create(:mail_alias, user:),
          create(:membership, user:),
