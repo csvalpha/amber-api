@@ -102,7 +102,7 @@ RSpec.describe UserArchiveJob do
 
       it { expect { job }.to change { User.exists?(user.id) }.from(true).to(false) }
 
-      [ Debit::Mandate, Debit::Transaction, MailAlias,
+      [Debit::Mandate, Debit::Transaction, MailAlias,
        Membership, PermissionsUsers, PhotoTag, Declaration, Forum::ReadThread].each do |model|
         it { expect { job }.to change { model.only_deleted.count }.by(-1) }
       end
