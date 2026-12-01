@@ -1,7 +1,7 @@
 class Permission < ApplicationRecord
   has_paper_trail
-  has_many :groups_permissions, class_name: 'GroupsPermissions'
-  has_many :permissions_users, class_name: 'PermissionsUsers'
+  has_many :groups_permissions, class_name: 'GroupsPermissions', dependent: :destroy
+  has_many :permissions_users, class_name: 'PermissionsUsers', dependent: :destroy
   has_many :groups, through: :groups_permissions
 
   validates :name, presence: true, uniqueness: true
