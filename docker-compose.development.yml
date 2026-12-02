@@ -20,7 +20,6 @@ services:
       - 3000:3000
     volumes:
       - ./app:/app/app
-      # Keep uploaded files when the container is recreated
       - uploads:/app/public/uploads
       - private_uploads:/app/private_uploads
 
