@@ -6,3 +6,4 @@ coverage
 log
 tmp
 public/uploads
+private_uploads
