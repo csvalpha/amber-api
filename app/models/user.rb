@@ -191,6 +191,16 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     event
   end
 
+  # Returns the address mail sent to the given alias should be forwarded to. With subaddressing
+  # enabled, the alias name is added as a tag, e.g. mail to bestuur@csvalpha.nl is delivered to
+  # john+bestuur@example.com, so members can filter their mailbox per alias.
+  def email_for_mail_alias(mail_alias)
+    local_part, domain = email.to_s.split('@', 2)
+    return email unless email_subaddressing_enabled? && domain.present? && local_part.exclude?('+')
+
+    "#{local_part}+#{mail_alias.alias_name}@#{domain}"
+  end
+
   private
 
   def downcase_email!

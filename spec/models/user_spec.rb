@@ -648,6 +648,32 @@ RSpec.describe User do
     end
   end
 
+  describe '#email_for_mail_alias' do
+    let(:mail_alias) { build_stubbed(:mail_alias, :with_group, email: 'bestuur@test.csvalpha.nl') }
+
+    context 'when subaddressing is disabled' do
+      let(:user) { build_stubbed(:user, email: 'john@example.com') }
+
+      it { expect(user.email_for_mail_alias(mail_alias)).to eq 'john@example.com' }
+    end
+
+    context 'when subaddressing is enabled' do
+      let(:user) do
+        build_stubbed(:user, email: 'john@example.com', email_subaddressing_enabled: true)
+      end
+
+      it { expect(user.email_for_mail_alias(mail_alias)).to eq 'john+bestuur@example.com' }
+    end
+
+    context 'when subaddressing is enabled and the email already has a tag' do
+      let(:user) do
+        build_stubbed(:user, email: 'john+amber@example.com', email_subaddressing_enabled: true)
+      end
+
+      it { expect(user.email_for_mail_alias(mail_alias)).to eq 'john+amber@example.com' }
+    end
+  end
+
   describe '.password_reset_url' do
     it { expect(described_class.password_reset_url).to include('forgot-password') }
   end

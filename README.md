@@ -66,6 +66,18 @@ To test the ImprovMX endpoint you can setup ImprovMX to forward mail to your loc
 5. Start the rails server
 
 
+## Email subaddressing for mail aliases
+Members can enable `email_subaddressing_enabled` on their user. Mail sent to any alias they receive
+(their own alias, or the alias of a group they are an active member of) is then forwarded to a
+subaddress of their own email address, tagged with the alias name. For example, with the address
+`john@example.com`, mail to `bestuur@csvalpha.nl` is delivered to `john+bestuur@example.com`.
+
+Members can use this to organize their mailbox: create a filter or rule on the recipient
+(e.g. "to: john+bestuur@example.com") that applies a label or moves the mail to a folder per alias.
+Most providers support this, including Gmail, Outlook/Hotmail, iCloud and Proton Mail. Check that
+your provider delivers `+tag` addresses before enabling it. Addresses that already contain a `+`
+are left as they are.
+
 ## Run specs (tests)
 The tests are written with [RSpec](http://rspec.info/), a behaviour driven test environment.
 

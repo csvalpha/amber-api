@@ -16,7 +16,7 @@ RSpec.describe V1::UserResource, type: :resource do
          emergency_number ifes_data_sharing_preference info_in_almanak
          almanak_subscription_preference digtus_subscription_preference
          user_details_sharing_preference allow_sofia_sharing
-         sidekiq_access setup_complete]
+         sidekiq_access setup_complete email_subaddressing_enabled]
     end
     let(:read_fields) do
       %i[picture_publication_preference]
@@ -145,7 +145,7 @@ RSpec.describe V1::UserResource, type: :resource do
     let(:current_user_fields) do
       %i[otp_required password user_details_sharing_preference allow_sofia_sharing
          info_in_almanak ifes_data_sharing_preference picture_publication_preference
-         sidekiq_access setup_complete]
+         sidekiq_access setup_complete email_subaddressing_enabled]
     end
 
     context 'when without permission' do

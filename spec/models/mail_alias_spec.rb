@@ -103,6 +103,44 @@ RSpec.describe MailAlias do
 
       it { expect(mail_alias.mail_addresses).to contain_exactly(mail_alias.user.email) }
     end
+
+    context 'when a recipient has subaddressing enabled' do
+      subject(:mail_alias) do
+        create(:mail_alias, :with_group, email: 'bestuur@test.csvalpha.nl')
+      end
+
+      let(:user) { create(:user, email: 'john@example.com', email_subaddressing_enabled: true) }
+      let(:other_user) { create(:user, email: 'jane@example.com') }
+
+      before do
+        create(:membership, group: mail_alias.group, user:)
+        create(:membership, group: mail_alias.group, user: other_user)
+      end
+
+      it do
+        expect(mail_alias.mail_addresses).to include('john+bestuur@example.com', 'jane@example.com')
+      end
+
+      it { expect(mail_alias.mail_addresses).not_to include('john@example.com') }
+    end
+  end
+
+  describe '#recipients' do
+    context 'when with user' do
+      subject(:mail_alias) { build_stubbed(:mail_alias, :with_user) }
+
+      it { expect(mail_alias.recipients).to contain_exactly(mail_alias.user) }
+    end
+
+    context 'when with group' do
+      subject(:mail_alias) { create(:mail_alias, :with_group) }
+
+      let(:user) { create(:user) }
+
+      before { create(:membership, group: mail_alias.group, user:) }
+
+      it { expect(mail_alias.recipients).to include(user) }
+    end
   end
 
   describe '#downcase_email' do

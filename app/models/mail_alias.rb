@@ -21,10 +21,14 @@ class MailAlias < ApplicationRecord
     joins(:moderator_group).where(moderator_group: Group.active_groups_for_user(user))
   }
 
-  def mail_addresses
-    return [user.email] if user
+  def recipients
+    return [user] if user
 
-    User.active_users_for_group(group).pluck(:email)
+    User.active_users_for_group(group)
+  end
+
+  def mail_addresses
+    recipients.map { |recipient| recipient.email_for_mail_alias(self) }
   end
 
   def moderators

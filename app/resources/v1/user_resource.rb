@@ -7,7 +7,7 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
              :picture_publication_preference, :ical_secret_key, :ical_categories,
              :password, :avatar, :avatar_url, :avatar_thumb_url,
              :user_details_sharing_preference, :allow_sofia_sharing, :trailer_drivers_license,
-             :sidekiq_access, :setup_complete
+             :sidekiq_access, :setup_complete, :email_subaddressing_enabled
 
   def avatar_url
     @model.avatar.url
@@ -58,7 +58,7 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
                          emergency_number ifes_data_sharing_preference info_in_almanak
                          almanak_subscription_preference digtus_subscription_preference
                          user_details_sharing_preference allow_sofia_sharing
-                         sidekiq_access setup_complete]
+                         sidekiq_access setup_complete email_subaddressing_enabled]
     end
     allowed_keys += %i[picture_publication_preference] if read_or_me?
     if read_user_details? && !application_is_sofia?
@@ -80,7 +80,7 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
                        user_details_sharing_preference allow_sofia_sharing
                        picture_publication_preference info_in_almanak
                        ifes_data_sharing_preference ical_categories sidekiq_access
-                       setup_complete]
+                       setup_complete email_subaddressing_enabled]
     end
 
     if user_can_create_or_update?(context)
