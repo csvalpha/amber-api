@@ -112,17 +112,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_27_120000) do
     t.index ["group_id"], name: "index_articles_on_group_id"
   end
 
-  create_table "board_room_presences", id: :serial, force: :cascade do |t|
-    t.datetime "start_time", precision: nil
-    t.datetime "end_time", precision: nil
-    t.text "status"
-    t.integer "user_id"
-    t.datetime "created_at", precision: nil, null: false
-    t.datetime "updated_at", precision: nil, null: false
-    t.datetime "deleted_at", precision: nil
-    t.index ["user_id"], name: "index_board_room_presences_on_user_id"
-  end
-
   create_table "books", force: :cascade do |t|
     t.string "title", null: false
     t.string "author"
@@ -554,16 +543,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_27_120000) do
     t.index ["mail_alias_id"], name: "index_stored_mails_on_mail_alias_id"
   end
 
-  create_table "study_room_presences", force: :cascade do |t|
-    t.datetime "start_time", null: false
-    t.datetime "end_time", null: false
-    t.text "status", null: false
-    t.integer "user_id", null: false
-    t.datetime "deleted_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "users", id: :serial, force: :cascade do |t|
     t.string "email"
     t.string "username"
@@ -643,7 +622,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_27_120000) do
   add_foreign_key "article_comments", "articles"
   add_foreign_key "article_comments", "users", column: "author_id"
   add_foreign_key "articles", "groups"
-  add_foreign_key "board_room_presences", "users"
   add_foreign_key "debit_transactions", "declarations"
   add_foreign_key "declarations", "users"
   add_foreign_key "declarations", "users", column: "approved_by_id", on_delete: :nullify
