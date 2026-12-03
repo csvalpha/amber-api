@@ -8,7 +8,8 @@ class ReplaceBooleanFlagsWithTimestamps < ActiveRecord::Migration[7.2]
     %w[users User ifes_data_sharing_preference ifes_data_sharing_consented_at],
     %w[users User info_in_almanak info_in_almanak_consented_at],
     %w[users User allow_sofia_sharing sofia_sharing_consented_at],
-    %w[users User setup_complete setup_completed_at]
+    %w[users User setup_complete setup_completed_at],
+    %w[form_responses Form::Response completed completed_at]
   ].freeze
 
   def up

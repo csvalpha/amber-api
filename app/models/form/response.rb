@@ -1,5 +1,7 @@
 module Form
   class Response < ApplicationRecord
+    include TimestampFlag
+
     has_paper_trail
     belongs_to :form
     counter_culture :form, column_name: :responses_count
@@ -15,7 +17,7 @@ module Form
     after_create :update_completed_status!
     before_destroy :destroyable?, unless: :deleted?
 
-    scope :completed, -> { where(completed: true) }
+    timestamp_flag :completed
 
     def complete
       reload unless new_record? # reloading is necessary, to make sure all associations are fresh

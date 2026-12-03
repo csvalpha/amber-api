@@ -246,8 +246,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_03_120000) do
     t.datetime "deleted_at", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.boolean "completed", default: false, null: false
     t.integer "lock_version"
+    t.datetime "completed_at"
     t.index ["form_id", "user_id"], name: "index_form_responses_on_form_id_and_user_id_partial", unique: true, where: "(user_id <> 0)"
     t.index ["user_id"], name: "index_form_responses_on_user_id"
   end
