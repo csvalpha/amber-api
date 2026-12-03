@@ -1,3 +1,5 @@
+# Kept so that alias deletions scheduled by the removed activity generate_alias
+# endpoint still run. Can be removed once no such jobs are left in the queue.
 class MailAliasDestroyJob < ApplicationJob
   queue_as :default
 
