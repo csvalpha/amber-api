@@ -1,12 +1,15 @@
 class MailAlias < ApplicationRecord
+  include TimestampFlag
+
   has_paper_trail
   belongs_to :group, optional: true
   belongs_to :user, optional: true
   belongs_to :moderator_group, class_name: 'Group', optional: true
 
+  timestamp_flag :smtp_enabled
+
   validates :email, presence: true, uniqueness: true
   validates :moderation_type, inclusion: %w[open semi_moderated moderated]
-  validates :smtp_enabled, inclusion: [true, false]
   validate :group_xor_user?
   validate :known_mail_domain?
   validate :when_moderated_with_moderator?

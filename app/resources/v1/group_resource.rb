@@ -1,6 +1,7 @@
 class V1::GroupResource < V1::ApplicationResource
   attributes :name, :avatar_url, :avatar_thumb_url, :description, :description_camofied,
-             :kind, :recognized_at_gma, :rejected_at_gma, :administrative, :avatar
+             :kind, :recognized_at_gma, :rejected_at_gma, :avatar
+  timestamp_flag_attribute :administrative
 
   def avatar_url
     @model.avatar.url
@@ -22,7 +23,6 @@ class V1::GroupResource < V1::ApplicationResource
 
   filter :active, apply: ->(records, _value, _options) { records.active }
   filter :kind
-  filter :administrative
 
   def fetchable_fields
     return super - [:avatar] if current_user

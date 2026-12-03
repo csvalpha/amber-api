@@ -56,5 +56,31 @@ describe V1::GroupsController do
       it { expect(json_object_ids).not_to include(records[0].id) }
       it { expect(json_object_ids).not_to include(records[1].id) }
     end
+
+    describe 'sorting on administrative' do
+      include_context 'when authenticated' do
+        let(:user) { create(:user, user_permission_list: [record_permission]) }
+      end
+
+      let(:administrative_group) { create(:group, administrative: true) }
+      let(:other_group) { create(:group, administrative: false) }
+
+      before do
+        administrative_group
+        other_group
+      end
+
+      context 'when descending' do
+        subject(:request) { get("#{record_url}?sort=-administrative") }
+
+        it { expect(json_object_ids.index(administrative_group.id)).to be < json_object_ids.index(other_group.id) }
+      end
+
+      context 'when ascending' do
+        subject(:request) { get("#{record_url}?sort=administrative") }
+
+        it { expect(json_object_ids.index(administrative_group.id)).to be > json_object_ids.index(other_group.id) }
+      end
+    end
   end
 end

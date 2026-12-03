@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -106,7 +106,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.integer "author_id"
     t.string "cover_photo"
     t.integer "comments_count", default: 0, null: false
-    t.boolean "pinned", default: false, null: false
+    t.datetime "pinned_at"
     t.index ["author_id"], name: "index_articles_on_author_id"
     t.index ["deleted_at"], name: "index_articles_on_deleted_at"
     t.index ["group_id"], name: "index_articles_on_group_id"
@@ -320,7 +320,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.string "recognized_at_gma"
     t.string "rejected_at_gma"
     t.string "avatar"
-    t.boolean "administrative", default: false, null: false
+    t.datetime "administrative_at"
     t.index ["deleted_at"], name: "index_groups_on_deleted_at"
   end
 
@@ -345,8 +345,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.datetime "updated_at", precision: nil, null: false
     t.datetime "deleted_at", precision: nil
     t.bigint "moderator_group_id"
-    t.boolean "smtp_enabled", default: false, null: false
     t.datetime "last_received_at", precision: nil
+    t.datetime "smtp_enabled_at"
     t.index ["email"], name: "index_mail_aliases_on_email", unique: true
     t.index ["moderator_group_id"], name: "index_mail_aliases_on_moderator_group_id"
   end
