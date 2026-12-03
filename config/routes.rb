@@ -15,11 +15,6 @@ Rails.application.routes.draw do
     jsonapi_resources :alumni_contributions
     jsonapi_resources :articles
     jsonapi_resources :article_comments
-    jsonapi_resources :books do
-      collection do
-        get :isbn_lookup
-      end
-    end
     jsonapi_resources :declarations do
       jsonapi_relationships
       member do

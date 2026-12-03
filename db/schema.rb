@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_27_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -110,18 +110,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_27_120000) do
     t.index ["author_id"], name: "index_articles_on_author_id"
     t.index ["deleted_at"], name: "index_articles_on_deleted_at"
     t.index ["group_id"], name: "index_articles_on_group_id"
-  end
-
-  create_table "books", force: :cascade do |t|
-    t.string "title", null: false
-    t.string "author"
-    t.string "description"
-    t.string "isbn"
-    t.string "cover_photo"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.datetime "deleted_at", precision: nil
-    t.index ["isbn"], name: "index_books_on_isbn", unique: true
   end
 
   create_table "debit_collections", id: :serial, force: :cascade do |t|
