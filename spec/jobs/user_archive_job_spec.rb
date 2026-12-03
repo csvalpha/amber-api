@@ -39,6 +39,43 @@ RSpec.describe UserArchiveJob do
       it { expect { job }.to change { Debit::Collection.last.author }.from(user).to(archive_user) }
     end
 
+    describe 'timestamps used for sorting are kept' do
+      let(:updated_at) { 1.month.ago.change(usec: 0) }
+      let(:activity) { create(:activity, :with_form, author: user) }
+      let(:form) { activity.form }
+      let(:response) { create(:response, user:) }
+      let(:thread) { create(:thread) }
+      let(:photo) { create(:photo) }
+
+      before do
+        archive_user
+        create(:post, author: user, thread:)
+        create(:photo_tag, photo:, tagged_user: user)
+        [activity, form, response, response.form, thread, thread.category, photo].each do |record|
+          record.update_columns(updated_at:) # rubocop:disable Rails/SkipsModelValidations
+        end
+      end
+
+      it { expect { job }.not_to(change { activity.reload.updated_at }) }
+      it { expect { job }.not_to(change { form.reload.updated_at }) }
+      it { expect { job }.not_to(change { response.reload.updated_at }) }
+      it { expect { job }.not_to(change { response.form.reload.updated_at }) }
+      it { expect { job }.not_to(change { thread.reload.updated_at }) }
+      it { expect { job }.not_to(change { thread.category.reload.updated_at }) }
+      it { expect { job }.not_to(change { photo.reload.updated_at }) }
+    end
+
+    describe 'invalid keep entities' do
+      let(:article) { create(:article, author: user) }
+
+      before do
+        archive_user
+        article.update_columns(title: '') # rubocop:disable Rails/SkipsModelValidations
+      end
+
+      it { expect { job }.to raise_error(ActiveRecord::RecordInvalid) }
+    end
+
     describe 'other entities are destroyed' do
       before do
         create(:mandate, user:)
@@ -90,9 +127,7 @@ RSpec.describe UserArchiveJob do
 
       before do
         archive_user
-        [create(:board_room_presence, user:),
-         create(:study_room_presence, user:),
-         create(:mandate, user:),
+        [create(:mandate, user:),
          create(:transaction, user:),
          create(:mail_alias, user:),
          create(:membership, user:),
@@ -104,7 +139,7 @@ RSpec.describe UserArchiveJob do
 
       it { expect { job }.to change { User.exists?(user.id) }.from(true).to(false) }
 
-      [BoardRoomPresence, StudyRoomPresence, Debit::Mandate, Debit::Transaction, MailAlias,
+      [Debit::Mandate, Debit::Transaction, MailAlias,
        Membership, PermissionsUsers, PhotoTag, Declaration, Forum::ReadThread].each do |model|
         it { expect { job }.to change { model.only_deleted.count }.by(-1) }
       end

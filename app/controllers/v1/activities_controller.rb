@@ -2,21 +2,6 @@ require 'icalendar/tzinfo'
 
 class V1::ActivitiesController < V1::ApplicationController
   before_action :doorkeeper_authorize!, except: %i[index show ical]
-  before_action :set_model, only: %i[generate_alias]
-
-  def generate_alias
-    authorize @model
-
-    return render json: no_form_error, status: :unprocessable_entity unless @model.form
-
-    mail_alias = SecureRandom.hex(4)
-    forward_to = @model.form.responses.map { |r| r.user.email }
-
-    MailAliasCreateJob.perform_later(mail_alias, forward_to, 'csvalpha.nl')
-    MailAliasDestroyJob.set(wait: 24.hours).perform_later(mail_alias, 'csvalpha.nl')
-
-    render json: alias_response("#{mail_alias}@csvalpha.nl")
-  end
 
   def ical # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
     return head :unauthorized unless authenticate_user_by_ical_secret_key
@@ -52,24 +37,6 @@ class V1::ActivitiesController < V1::ApplicationController
   end
 
   private
-
-  def no_form_error
-    {
-      errors: [
-        { detail: 'Form is nil',
-          source: { pointer: '/data/attributes/form_id' } }
-      ]
-    }
-  end
-
-  def alias_response(mail_alias)
-    {
-      data: {
-        alias: mail_alias,
-        expires_at: 24.hours.from_now
-      }
-    }
-  end
 
   def calendar
     @calendar ||= begin

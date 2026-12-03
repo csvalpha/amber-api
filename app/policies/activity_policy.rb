@@ -21,10 +21,6 @@ class ActivityPolicy < ApplicationPolicy
     user_is_owner? || super
   end
 
-  def generate_alias?
-    user_is_owner?
-  end
-
   def create_with_form?(_form)
     true
   end

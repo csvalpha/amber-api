@@ -11,15 +11,10 @@ Rails.application.routes.draw do
   namespace :v1 do
     jsonapi_resources :activities do
       jsonapi_relationships
-      member do
-        post :generate_alias
-      end
     end
     jsonapi_resources :alumni_contributions
     jsonapi_resources :articles
     jsonapi_resources :article_comments
-    jsonapi_resources :board_room_presences
-    jsonapi_resources :study_room_presences
     jsonapi_resources :declarations do
       jsonapi_relationships
       member do
