@@ -1,6 +1,8 @@
 require 'csv'
 
 class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
+  include TimestampFlag
+
   has_one_time_password
 
   mount_base64_uploader :avatar, AvatarUploader
@@ -79,7 +81,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_commit :sync_mail_aliases
 
   scope :activated, -> { where(activated_at: ...Time.zone.now) }
-  scope :sofia_users, -> { where(allow_sofia_sharing: true) }
+  timestamp_flag :ifes_data_sharing_preference, column: :ifes_data_sharing_consented_at
+  timestamp_flag :info_in_almanak, column: :info_in_almanak_consented_at
+  timestamp_flag :allow_sofia_sharing, column: :sofia_sharing_consented_at
+  timestamp_flag :setup_complete, column: :setup_completed_at
+
+  scope :sofia_users, -> { allow_sofia_sharing }
   scope :login_enabled, -> { where(login_enabled: true) }
   scope :sidekiq_access, -> { where(sidekiq_access: true) }
   scope :birthday, lambda { |month = Time.zone.now.month, day = Time.zone.now.day|

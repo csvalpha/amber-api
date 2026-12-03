@@ -8,6 +8,27 @@ class V1::ApplicationResource < JSONAPI::Resource
 
   filter :search
 
+  class_attribute :_timestamp_flags, instance_writer: false, default: {}
+
+  # Exposes a model's TimestampFlag as a boolean attribute that can be sorted (and optionally
+  # filtered) on
+  def self.timestamp_flag_attribute(name, column: :"#{name}_at", filter: false)
+    self._timestamp_flags = _timestamp_flags.merge(name.to_s => column)
+    attribute name
+    return unless filter
+
+    filter name, apply: ->(records, value, _options) { records.where_timestamp_flag(name, value) }
+  end
+
+  def self.apply_sort(records, order_options, context = {})
+    order_options.reduce(records) do |sorted, (field, direction)|
+      column = _timestamp_flags[field.to_s]
+      next super(sorted, { field => direction }, context) unless column
+
+      sorted.order(sorted.arel_table[column].not_eq(nil).public_send(direction))
+    end
+  end
+
   # simplecov:disable
   def self.creatable_fields(_context)
     []

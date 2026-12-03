@@ -219,6 +219,22 @@ RSpec.describe Form::Response do
     end
   end
 
+  describe '#completed_at' do
+    let(:response) { create(:response) }
+
+    before { response.update(completed: false) }
+
+    it 'is set when the response becomes complete' do
+      response.update(completed: true)
+      expect(response.completed_at).to be_within(1.minute).of(Time.zone.now)
+    end
+
+    it 'keeps the original time while the response stays complete' do
+      response.update(completed: true)
+      expect { response.update(completed: true) }.not_to(change(response, :completed_at))
+    end
+  end
+
   describe '.completed' do
     before do
       create(:response).update(completed: true)

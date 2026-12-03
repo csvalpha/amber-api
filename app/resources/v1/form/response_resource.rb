@@ -1,6 +1,6 @@
 class V1::Form::ResponseResource < V1::ApplicationResource
   model_name 'Form::Response'
-  attributes :completed
+  timestamp_flag_attribute :completed
 
   has_one :user, always_include_linkage_data: true
   has_one :form, always_include_linkage_data: true

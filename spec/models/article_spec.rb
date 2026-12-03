@@ -35,12 +35,6 @@ RSpec.describe Article do
 
       it { expect(article).not_to be_valid }
     end
-
-    context 'when without pinned' do
-      subject(:article) { build(:article, pinned: nil) }
-
-      it { expect(article).not_to be_valid }
-    end
   end
 
   describe '#save' do

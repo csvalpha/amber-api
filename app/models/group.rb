@@ -1,4 +1,6 @@
 class Group < ApplicationRecord
+  include TimestampFlag
+
   mount_base64_uploader :avatar, AvatarUploader
   has_paper_trail skip: [:avatar]
 
@@ -22,8 +24,9 @@ class Group < ApplicationRecord
                        .where(memberships: { user_id: user.id })
   }
 
+  timestamp_flag :administrative
+
   validates :name, presence: true
-  validates :administrative, inclusion: [true, false]
   validates :kind, presence: true, inclusion: {
     in: %w[bestuur commissie dispuut genootschap groep huis kiemgroep werkgroep kring lichting
            curiositas zal]

@@ -1,6 +1,7 @@
 class V1::ArticleResource < V1::ApplicationResource
   attributes :title, :content, :publicly_visible, :content_camofied, :cover_photo,
-             :amount_of_comments, :cover_photo_url, :author_name, :avatar_thumb_url, :pinned
+             :amount_of_comments, :cover_photo_url, :author_name, :avatar_thumb_url
+  timestamp_flag_attribute :pinned
 
   def amount_of_comments
     @model.comments.size
