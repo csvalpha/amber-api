@@ -562,16 +562,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_03_120000) do
     t.string "picture_publication_preference", default: "always_ask"
     t.string "emergency_contact"
     t.string "emergency_number"
-    t.boolean "ifes_data_sharing_preference", default: false, null: false
-    t.boolean "info_in_almanak", default: false, null: false
     t.string "almanak_subscription_preference", default: "physical"
     t.string "digtus_subscription_preference", default: "physical"
     t.string "user_details_sharing_preference"
-    t.boolean "allow_sofia_sharing", default: false, null: false
     t.string "nickname"
     t.boolean "trailer_drivers_license", default: false, null: false
-    t.boolean "setup_complete", default: false, null: false
     t.string "ical_categories", default: [], array: true
+    t.datetime "ifes_data_sharing_consented_at"
+    t.datetime "info_in_almanak_consented_at"
+    t.datetime "sofia_sharing_consented_at"
+    t.datetime "setup_completed_at"
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["login_enabled"], name: "index_users_on_login_enabled"

@@ -4,20 +4,19 @@
 #   timestamp_flag :pinned
 #
 # reads and writes the `pinned_at` column, but keeps the boolean interface the rest of the
-# app and the API use: `pinned`, `pinned?`, `pinned = true`, `saved_change_to_pinned?` and
-# the scopes `pinned` / `not_pinned`. Setting the flag to true again keeps the original
-# timestamp, setting it to false (or nil) clears it.
+# app and the API use: `pinned`, `pinned?`, `pinned = true`, `pinned_changed?(from:, to:)`,
+# `saved_change_to_pinned?` and the scopes `pinned` / `not_pinned`. Setting the flag to true
+# again keeps the original timestamp, setting it to false (or nil) clears it.
 module TimestampFlag
   extend ActiveSupport::Concern
 
-  class_methods do
+  class_methods do # rubocop:disable Metrics/BlockLength
     def timestamp_flag(name, column: :"#{name}_at")
       scope name, -> { where.not(column => nil) }
       scope :"not_#{name}", -> { where(column => nil) }
 
       define_timestamp_flag_accessors(name, column)
-      define_method(:"saved_change_to_#{name}?") { public_send(:"saved_change_to_#{column}?") }
-      define_method(:"#{name}_changed?") { public_send(:"#{column}_changed?") }
+      define_timestamp_flag_change_tracking(name, column)
     end
 
     # Filters records on a timestamp flag, accepting the values a JSON:API filter or a boolean
@@ -36,7 +35,21 @@ module TimestampFlag
       alias_method :"#{name}?", name
 
       define_method(:"#{name}=") do |value|
-        self[column] = (self[column] || Time.zone.now if ActiveModel::Type::Boolean.new.cast(value))
+        self[column] = if ActiveModel::Type::Boolean.new.cast(value)
+                         self[column] || attribute_in_database(column) || Time.zone.now
+                       end
+      end
+    end
+
+    def define_timestamp_flag_change_tracking(name, column)
+      define_method(:"saved_change_to_#{name}?") do
+        before, after = saved_change_to_attribute(column)
+        before.present? != after.present?
+      end
+      define_method(:"#{name}_changed?") do |**options|
+        was = attribute_in_database(column).present?
+        now = public_send(name)
+        was != now && options.fetch(:from, was) == was && options.fetch(:to, now) == now
       end
     end
   end

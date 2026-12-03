@@ -32,7 +32,9 @@ describe V1::UsersController do
             digtus_subscription_preference: 'digital',
             user_details_sharing_preference: 'members_only',
             phone_number: '+31612345678',
-            emergency_number: '+31612345678' }
+            emergency_number: '+31612345678',
+            info_in_almanak: !record.info_in_almanak,
+            ifes_data_sharing_preference: !record.ifes_data_sharing_preference }
         end
         let(:record_permission) { 'user.update' }
       end

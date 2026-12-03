@@ -76,6 +76,15 @@ describe V1::GroupsController do
         it { expect(json_object_ids.index(administrative_group.id)).to be < json_object_ids.index(other_group.id) }
       end
 
+      context 'when sorting on administrative before name' do
+        subject(:request) { get("#{record_url}?sort=-administrative,name") }
+
+        let(:administrative_group) { create(:group, name: 'Z', administrative: true) }
+        let(:other_group) { create(:group, name: 'A', administrative: false) }
+
+        it { expect(json_object_ids.index(administrative_group.id)).to be < json_object_ids.index(other_group.id) }
+      end
+
       context 'when ascending' do
         subject(:request) { get("#{record_url}?sort=administrative") }
 

@@ -1,7 +1,7 @@
 class V1::GroupResource < V1::ApplicationResource
   attributes :name, :avatar_url, :avatar_thumb_url, :description, :description_camofied,
              :kind, :recognized_at_gma, :rejected_at_gma, :avatar
-  timestamp_flag_attribute :administrative
+  timestamp_flag_attribute :administrative, filter: true
 
   def avatar_url
     @model.avatar.url

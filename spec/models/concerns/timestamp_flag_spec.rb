@@ -26,6 +26,18 @@ RSpec.describe TimestampFlag do
       it { expect { article.pinned = true }.not_to(change(article, :pinned_at)) }
     end
 
+    context 'when set to false and back to true before saving' do
+      subject(:article) { create(:article, pinned_at: 1.year.ago) }
+
+      before do
+        article.pinned = false
+        article.pinned = true
+      end
+
+      it { expect(article.pinned_changed?).to be false }
+      it { expect(article.changed?).to be false }
+    end
+
     context 'when set to false or nil' do
       subject(:article) { build(:article, pinned_at: 1.year.ago) }
 
@@ -47,6 +59,14 @@ RSpec.describe TimestampFlag do
     it do
       article.update!(pinned: false)
       expect(article.saved_change_to_pinned?).to be false
+    end
+
+    context 'when checking from and to' do
+      before { article.update!(pinned: true) }
+
+      it { expect { article.pinned = false }.to change { article.pinned_changed?(from: true, to: false) }.to(true) }
+      it { expect { article.pinned = false }.not_to(change { article.pinned_changed?(from: false) }) }
+      it { expect { article.pinned = true }.not_to(change(article, :pinned_changed?)) }
     end
   end
 
