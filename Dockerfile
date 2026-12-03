@@ -1,25 +1,24 @@
-
-FROM ruby:3.4.7-alpine@sha256:d279decff1a40535597120bf9546b6c01a5d00298b9a87628f28cf0efd07b02c
+FROM ruby:3.4.7-slim@sha256:93dd13e28987e373857fbda4a7f4ae99e9f7acb6fcc266035e551229974d1c89
 
 ARG BUILD_HASH='unknown'
 ENV BUILD_HASH=$BUILD_HASH
 ARG BUNDLE_INSTALL_EXCLUDE='development test'
 EXPOSE 3000
 
-RUN apk add --update \
-  bash \
-  build-base \
+RUN apt-get update -qq && \
+  apt-get install -y --no-install-recommends \
+  build-essential \
   git \
-  file-dev \
-  jpeg-dev \
+  libmagic-dev \
+  libjpeg-dev \
   imagemagick \
   ghostscript \
-  postgresql-dev \
+  libpq-dev \
   tzdata \
   libffi-dev \
-  build-base \
-  yaml-dev \
-  && rm -rf /var/cache/apk/*
+  libyaml-dev \
+  && apt-get clean \
+  && rm -rf /var/lib/apt/lists/*
 
 RUN mkdir /app
 WORKDIR /app
