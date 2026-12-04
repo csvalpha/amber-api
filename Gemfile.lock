@@ -78,7 +78,7 @@ GEM
       minitest (>= 5.1, < 6)
       securerandom (>= 0.3)
       tzinfo (~> 2.0, >= 2.0.5)
-    addressable (2.8.10)
+    addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
     afm (1.0.1)
     ast (2.4.3)
@@ -131,7 +131,7 @@ GEM
     counter_culture (3.14.0)
       activerecord (>= 4.2)
       activesupport (>= 4.2)
-    crack (1.0.0)
+    crack (1.0.1)
       bigdecimal
       rexml
     crass (1.0.8)
@@ -197,7 +197,7 @@ GEM
       guard (~> 2.1)
       guard-compat (~> 1.1)
       rspec (>= 2.99.0, < 4.0)
-    hashdiff (1.1.2)
+    hashdiff (1.3.0)
     hashery (2.2.2)
     http (6.0.4)
       http-cookie (~> 1.0)
@@ -351,7 +351,7 @@ GEM
     psych (5.5.0-java)
       date
       jar-dependencies (>= 0.1.7)
-    public_suffix (6.0.2)
+    public_suffix (7.1.0)
     puma (7.2.1)
       nio4r (~> 2.0)
     puma (7.2.1-java)
@@ -452,7 +452,7 @@ GEM
       http-cookie (>= 1.0.2, < 2.0)
       mime-types (>= 1.16, < 4.0)
       netrc (~> 0.8)
-    rexml (3.4.1)
+    rexml (3.4.5)
     roo (4.0.0)
       base64 (~> 0.2)
       csv (~> 3)
@@ -586,9 +586,9 @@ GEM
     vcr (6.3.1)
       base64
     vpim (24.2.20)
-    webmock (3.41.0)
+    webmock (4.3.0)
       addressable (>= 2.8.0)
-      crack (>= 0.3.2)
+      crack (>= 0.4.6)
       hashdiff (>= 0.4.0, < 2.0.0)
     websocket-driver (0.7.7)
       base64
@@ -688,7 +688,7 @@ DEPENDENCIES
   validates_timeliness (~> 7.1.0)
   vcr (~> 6.3, >= 6.3.1)
   vpim (~> 24.2, >= 24.2.20)
-  webmock (~> 3.41)
+  webmock (~> 4.3)
 
 BUNDLED WITH
    2.6.6
