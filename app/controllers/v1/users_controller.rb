@@ -108,7 +108,8 @@ class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/
 
   def imported_users_json(import)
     import.imported_users.to_json(except: excluded_display_properties,
-                                  methods: %i[ifes_data_sharing_preference info_in_almanak])
+                                  methods: %i[ifes_data_sharing_preference info_in_almanak
+                                              allow_sofia_sharing])
   end
 
   def excluded_display_properties
