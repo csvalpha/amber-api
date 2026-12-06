@@ -8,16 +8,16 @@ FactoryBot.define do
     address { Faker::Address.street_address }
     postcode { Faker::Address.postcode }
     city { Faker::Address.city }
-    vegetarian { Faker::Boolean }
+    vegetarian { Faker::Boolean.boolean }
     food_preferences { [nil, 'Noten', 'Pinda'].sample }
     study { Faker::Company.profession }
     start_study { Faker::Date.between(from: 10.years.ago, to: 1.year.ago) }
     phone_number { Faker::PhoneNumber.phone_number }
     emergency_contact { Faker::Name.name }
     emergency_number { Faker::PhoneNumber.phone_number }
-    ifes_data_sharing_preference { Faker::Boolean }
-    trailer_drivers_license { Faker::Boolean }
-    info_in_almanak { Faker::Boolean }
+    ifes_data_sharing_preference { Faker::Boolean.boolean }
+    trailer_drivers_license { Faker::Boolean.boolean }
+    info_in_almanak { Faker::Boolean.boolean }
     picture_publication_preference { %w[always_publish always_ask never_publish].sample }
     almanak_subscription_preference { %w[physical digital no_subscription].sample }
     digtus_subscription_preference { %w[physical digital no_subscription].sample }
