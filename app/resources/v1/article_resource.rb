@@ -26,14 +26,6 @@ class V1::ArticleResource < V1::ApplicationResource
   has_one :group, always_include_linkage_data: true
   has_many :comments
 
-  # pinned is stored in pinned_at, pinned articles come first with -pinned (#436)
-  def self.apply_sort(records, order_options, context = {})
-    direction = order_options['pinned']
-    pinned = Article.arel_table[:pinned_at].not_eq(nil)
-    records = records.order(pinned.public_send(direction)) if direction
-    super(records, order_options.except('pinned'), context)
-  end
-
   def fetchable_fields
     super - [:cover_photo]
   end

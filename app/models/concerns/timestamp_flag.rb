@@ -3,8 +3,11 @@
 module TimestampFlag
   extend ActiveSupport::Concern
 
+  included { class_attribute :timestamp_flags, default: {} }
+
   class_methods do
     def timestamp_flag(name, column: :"#{name}_at")
+      self.timestamp_flags = timestamp_flags.merge(name.to_s => column)
       scope name, -> { where.not(column => nil) }
       define_method(name) { self[column].present? }
       alias_method :"#{name}?", name
