@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_03_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -106,7 +106,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.integer "author_id"
     t.string "cover_photo"
     t.integer "comments_count", default: 0, null: false
-    t.boolean "pinned", default: false, null: false
+    t.datetime "pinned_at"
     t.index ["author_id"], name: "index_articles_on_author_id"
     t.index ["deleted_at"], name: "index_articles_on_deleted_at"
     t.index ["group_id"], name: "index_articles_on_group_id"
@@ -246,8 +246,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.datetime "deleted_at", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
-    t.boolean "completed", default: false, null: false
     t.integer "lock_version"
+    t.datetime "completed_at"
     t.index ["form_id", "user_id"], name: "index_form_responses_on_form_id_and_user_id_partial", unique: true, where: "(user_id <> 0)"
     t.index ["user_id"], name: "index_form_responses_on_user_id"
   end
@@ -320,7 +320,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.string "recognized_at_gma"
     t.string "rejected_at_gma"
     t.string "avatar"
-    t.boolean "administrative", default: false, null: false
+    t.datetime "administrative_at"
     t.index ["deleted_at"], name: "index_groups_on_deleted_at"
   end
 
@@ -345,8 +345,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.datetime "updated_at", precision: nil, null: false
     t.datetime "deleted_at", precision: nil
     t.bigint "moderator_group_id"
-    t.boolean "smtp_enabled", default: false, null: false
     t.datetime "last_received_at", precision: nil
+    t.datetime "smtp_enabled_at"
     t.index ["email"], name: "index_mail_aliases_on_email", unique: true
     t.index ["moderator_group_id"], name: "index_mail_aliases_on_moderator_group_id"
   end
@@ -562,16 +562,16 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_01_120000) do
     t.string "picture_publication_preference", default: "always_ask"
     t.string "emergency_contact"
     t.string "emergency_number"
-    t.boolean "ifes_data_sharing_preference", default: false, null: false
-    t.boolean "info_in_almanak", default: false, null: false
     t.string "almanak_subscription_preference", default: "physical"
     t.string "digtus_subscription_preference", default: "physical"
     t.string "user_details_sharing_preference"
-    t.boolean "allow_sofia_sharing", default: false, null: false
     t.string "nickname"
     t.boolean "trailer_drivers_license", default: false, null: false
-    t.boolean "setup_complete", default: false, null: false
     t.string "ical_categories", default: [], array: true
+    t.datetime "ifes_data_sharing_consented_at"
+    t.datetime "info_in_almanak_consented_at"
+    t.datetime "sofia_sharing_consented_at"
+    t.datetime "setup_completed_at"
     t.index ["deleted_at"], name: "index_users_on_deleted_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["login_enabled"], name: "index_users_on_login_enabled"

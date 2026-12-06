@@ -12,12 +12,6 @@ RSpec.describe Group do
       it { expect(group).not_to be_valid }
     end
 
-    context 'when without administrative' do
-      subject(:group) { build_stubbed(:group, administrative: nil) }
-
-      it { expect(group).not_to be_valid }
-    end
-
     context 'when without a kind' do
       subject(:group) { build_stubbed(:group, kind: nil) }
 

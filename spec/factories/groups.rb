@@ -7,7 +7,7 @@ FactoryBot.define do
     end
     recognized_at_gma { 'ALV 21' }
     rejected_at_gma { 'ALV 218' }
-    administrative { Faker::Boolean }
+    administrative { Faker::Boolean.boolean }
 
     transient do
       users { [] }

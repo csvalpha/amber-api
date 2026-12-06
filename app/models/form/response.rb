@@ -15,7 +15,7 @@ module Form
     after_create :update_completed_status!
     before_destroy :destroyable?, unless: :deleted?
 
-    scope :completed, -> { where(completed: true) }
+    timestamp_flag :completed
 
     def complete
       reload unless new_record? # reloading is necessary, to make sure all associations are fresh

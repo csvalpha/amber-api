@@ -10,7 +10,7 @@ RSpec.describe Import::User do
   subject(:user_import) { described_class.new({ file: test_file, extension: 'csv' }, group) }
 
   describe 'when database and required columns are in sync' do
-    it { expect(User.column_names & required_columns).to match_array(required_columns) }
+    it { expect(required_columns.select { |c| User.new.respond_to?("#{c}=") }).to match_array(required_columns) }
   end
 
   describe 'when importing users' do

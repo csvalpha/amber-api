@@ -8,6 +8,16 @@ class V1::ApplicationResource < JSONAPI::Resource
 
   filter :search
 
+  # Sorts a TimestampFlag (e.g. pinned) on whether its timestamp (pinned_at) is set (#436)
+  def self.apply_sort(records, order_options, context = {})
+    order_options.reduce(records) do |sorted, (field, direction)|
+      column = _model_class.try(:timestamp_flags)&.dig(field.to_s)
+      next super(sorted, { field => direction }, context) unless column
+
+      sorted.order(sorted.arel_table[column].not_eq(nil).public_send(direction))
+    end
+  end
+
   # simplecov:disable
   def self.creatable_fields(_context)
     []

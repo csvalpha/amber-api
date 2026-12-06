@@ -22,7 +22,9 @@ class V1::GroupResource < V1::ApplicationResource
 
   filter :active, apply: ->(records, _value, _options) { records.active }
   filter :kind
-  filter :administrative
+  filter :administrative, apply: lambda { |records, value, _options|
+    value.first.to_s == 'true' ? records.administrative : records.where(administrative_at: nil)
+  }
 
   def fetchable_fields
     return super - [:avatar] if current_user

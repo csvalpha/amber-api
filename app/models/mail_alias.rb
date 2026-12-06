@@ -4,9 +4,10 @@ class MailAlias < ApplicationRecord
   belongs_to :user, optional: true
   belongs_to :moderator_group, class_name: 'Group', optional: true
 
+  timestamp_flag :smtp_enabled
+
   validates :email, presence: true, uniqueness: true
   validates :moderation_type, inclusion: %w[open semi_moderated moderated]
-  validates :smtp_enabled, inclusion: [true, false]
   validate :group_xor_user?
   validate :known_mail_domain?
   validate :when_moderated_with_moderator?
@@ -86,7 +87,7 @@ class MailAlias < ApplicationRecord
 
   # simplecov:disable
   def set_smtp
-    return unless saved_change_to_smtp_enabled? || (previously_new_record? && smtp_enabled?)
+    return unless saved_change_to_smtp_enabled_at? || (previously_new_record? && smtp_enabled?)
 
     SmtpJob.perform_later(id, smtp_enabled)
   end
