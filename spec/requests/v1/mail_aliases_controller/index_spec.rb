@@ -15,10 +15,12 @@ describe V1::MailAliasesController do
         let(:user) { create(:user, user_permission_list: [record_permission]) }
       end
 
-      let(:smtp_alias) { create(:mail_alias, :with_group, email: 'a@test.csvalpha.nl', smtp_enabled: true) }
-      let(:other_alias) { create(:mail_alias, :with_group, email: 'b@test.csvalpha.nl', smtp_enabled: false) }
+      let(:smtp_alias) { create(:mail_alias, :with_group, email: 'b@test.csvalpha.nl', smtp_enabled: true) }
+      let(:other_alias) { create(:mail_alias, :with_group, email: 'a@test.csvalpha.nl', smtp_enabled: false) }
 
-      before { smtp_alias && other_alias && get("#{record_url}?sort=-smtp_enabled,email") }
+      let(:request) { get("#{record_url}?sort=-smtp_enabled,email") }
+
+      before { smtp_alias && other_alias }
 
       it { expect(json_object_ids).to eq [smtp_alias.id, other_alias.id] }
     end

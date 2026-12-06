@@ -10,12 +10,22 @@ class V1::ApplicationResource < JSONAPI::Resource
 
   # Sorts a TimestampFlag (e.g. pinned) on whether its timestamp (pinned_at) is set (#436)
   def self.apply_sort(records, order_options, context = {})
+    flags = _model_class.try(:timestamp_flags) || {}
+    records = undistinct(records, order_options.keys.map(&:to_s).intersect?(flags.keys))
+
     order_options.reduce(records) do |sorted, (field, direction)|
-      column = _model_class.try(:timestamp_flags)&.dig(field.to_s)
+      column = flags[field.to_s]
       next super(sorted, { field => direction }, context) unless column
 
       sorted.order(sorted.arel_table[column].not_eq(nil).public_send(direction))
     end
+  end
+
+  # SELECT DISTINCT can't ORDER BY an expression, so deduplicate in a subquery instead
+  def self.undistinct(records, sorts_on_flag)
+    return records unless sorts_on_flag && records.distinct_value
+
+    _model_class.where(id: records.unscope(:order).select(:id))
   end
 
   # simplecov:disable
