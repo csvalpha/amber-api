@@ -20,7 +20,7 @@ describe V1::MailAliasesController do
 
       let(:request) { get("#{record_url}?sort=-smtp_enabled,email") }
 
-      before { smtp_alias && other_alias }
+      before { other_alias && smtp_alias }
 
       it { expect(json_object_ids).to eq [smtp_alias.id, other_alias.id] }
     end
