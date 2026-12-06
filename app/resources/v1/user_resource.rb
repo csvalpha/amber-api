@@ -1,16 +1,13 @@
 class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/ClassLength
   attributes :username, :first_name, :last_name_prefix, :last_name, :full_name, :nickname,
              :login_enabled, :otp_required, :activated_at, :emergency_contact, :emergency_number,
-             :almanak_subscription_preference,
+             :ifes_data_sharing_preference, :info_in_almanak, :almanak_subscription_preference,
              :digtus_subscription_preference, :email, :birthday, :address, :postcode, :city,
              :phone_number, :food_preferences, :vegetarian, :study, :start_study,
              :picture_publication_preference, :ical_secret_key, :ical_categories,
              :password, :avatar, :avatar_url, :avatar_thumb_url,
-             :user_details_sharing_preference, :trailer_drivers_license, :sidekiq_access
-  timestamp_flag_attribute :ifes_data_sharing_preference, column: :ifes_data_sharing_consented_at
-  timestamp_flag_attribute :info_in_almanak, column: :info_in_almanak_consented_at
-  timestamp_flag_attribute :allow_sofia_sharing, column: :sofia_sharing_consented_at
-  timestamp_flag_attribute :setup_complete, column: :setup_completed_at
+             :user_details_sharing_preference, :allow_sofia_sharing, :trailer_drivers_license,
+             :sidekiq_access, :setup_complete
 
   def avatar_url
     @model.avatar.url
