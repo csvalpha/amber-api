@@ -1,8 +1,6 @@
 require 'csv'
 
 class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
-  include TimestampFlag
-
   has_one_time_password
 
   mount_base64_uploader :avatar, AvatarUploader
@@ -180,7 +178,8 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def self.valid_csv_attributes
-    column_names.map(&:to_sym) + %i[full_name avatar_url]
+    column_names.map(&:to_sym) + %i[full_name avatar_url ifes_data_sharing_preference
+                                    info_in_almanak allow_sofia_sharing setup_complete]
   end
 
   def to_ical # rubocop:disable Metrics/AbcSize
@@ -212,7 +211,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def allow_sofia_sharing_valid?
-    return false unless allow_sofia_sharing_changed?(from: true, to: false)
+    return false unless sofia_sharing_consented_at_changed?(to: nil)
 
     errors.add(:allow_sofia_sharing,
                'before being removed from sofia your credits needs to be zero.

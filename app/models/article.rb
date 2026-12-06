@@ -1,6 +1,4 @@
 class Article < ApplicationRecord
-  include TimestampFlag
-
   mount_base64_uploader :cover_photo, CoverPhotoUploader
   has_paper_trail skip: [:cover_photo]
 

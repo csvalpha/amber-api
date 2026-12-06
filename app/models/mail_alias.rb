@@ -1,6 +1,4 @@
 class MailAlias < ApplicationRecord
-  include TimestampFlag
-
   has_paper_trail
   belongs_to :group, optional: true
   belongs_to :user, optional: true
@@ -89,7 +87,7 @@ class MailAlias < ApplicationRecord
 
   # simplecov:disable
   def set_smtp
-    return unless saved_change_to_smtp_enabled? || (previously_new_record? && smtp_enabled?)
+    return unless saved_change_to_smtp_enabled_at? || (previously_new_record? && smtp_enabled?)
 
     SmtpJob.perform_later(id, smtp_enabled)
   end

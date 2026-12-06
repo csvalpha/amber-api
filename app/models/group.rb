@@ -1,6 +1,4 @@
 class Group < ApplicationRecord
-  include TimestampFlag
-
   mount_base64_uploader :avatar, AvatarUploader
   has_paper_trail skip: [:avatar]
 
