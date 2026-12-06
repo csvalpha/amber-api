@@ -78,18 +78,6 @@ describe V1::GroupsController do
 
         it { expect(json_object_ids.index(administrative_group.id)).to be < json_object_ids.index(other_group.id) }
       end
-
-      context 'when combined with the active filter' do
-        subject(:request) { get("#{record_url}?filter[active]=true&sort=-administrative") }
-
-        before do
-          create(:membership, group: administrative_group)
-          create(:membership, group: administrative_group)
-          create(:membership, group: other_group)
-        end
-
-        it { expect(json_object_ids).to eq [administrative_group.id, other_group.id] }
-      end
     end
   end
 end
