@@ -1,10 +1,6 @@
 # rubocop:disable Style/CombinableLoops
 members = Group.find_by(name: 'Leden').users
 
-members.sample(4).each do |user|
-  FactoryBot.create(:study_room_presence, user:)
-end
-
 articles = members.sample(15).map do |user|
   FactoryBot.create(:article, author: user, group: nil)
 end
@@ -121,12 +117,6 @@ forum_threads.each do |thread|
   end
 end
 
-bestuur = Group.find_by(name: 'Bestuur').users
-
-bestuur.each do |user|
-  FactoryBot.create(:board_room_presence, user:)
-end
-
 FactoryBot.create_list(:static_page, 3)
 FactoryBot.create_list(:static_page, 3, :public)
 
@@ -150,5 +140,4 @@ members.sample(10).each do |member|
   FactoryBot.create(:mail_alias, user: nil, group: member.groups.first)
 end
 
-FactoryBot.create_list(:book, 10)
 # rubocop:enable Style/CombinableLoops

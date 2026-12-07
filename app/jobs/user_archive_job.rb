@@ -92,11 +92,9 @@ class UserArchiveJob < ApplicationJob
      Debit::Collection]
   end
 
-  def delete_entities # rubocop:disable Metrics/MethodLength
+  def delete_entities
     [[Membership, :user],
      [PermissionsUsers, :user],
-     [BoardRoomPresence, :user],
-     [StudyRoomPresence, :user],
      [PhotoTag, :tagged_user],
      [MailAlias, :user],
      [Forum::ReadThread, :user],

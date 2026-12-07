@@ -20,7 +20,9 @@ describe V1::GroupsController do
                       %i[name recognized_at_gma rejected_at_gma administrative], :ok do
         let(:record) { create(:group) }
         let(:record_url) { "/v1/groups/#{record.id}" }
-        let(:override_attrs) { { kind: attributes_for(:group)[:kind] } }
+        let(:override_attrs) do
+          { kind: attributes_for(:group)[:kind], administrative: !record.administrative }
+        end
         let(:record_permission) { 'group.update' }
 
         before do

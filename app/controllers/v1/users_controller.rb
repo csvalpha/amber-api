@@ -97,8 +97,7 @@ class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/
     return render json: { errors: import.errors }, status: :unprocessable_entity unless import.valid?
 
     import.save!(live_run)
-    render json: { users: import.imported_users.to_json(except: excluded_display_properties),
-                   errors: import.errors }
+    render json: { users: imported_users_json(import), errors: import.errors }
   end
 
   def context
@@ -107,10 +106,17 @@ class V1::UsersController < V1::ApplicationController # rubocop:disable Metrics/
 
   private
 
+  def imported_users_json(import)
+    import.imported_users.to_json(except: excluded_display_properties,
+                                  methods: %i[ifes_data_sharing_preference info_in_almanak
+                                              allow_sofia_sharing])
+  end
+
   def excluded_display_properties
     %i[created_at updated_at deleted_at activated_at archived_at password_digest activation_token
-       avatar activation_token_valid_till setup_complete otp_secret_key otp_required
-       ical_secret_key ical_categories id]
+       avatar activation_token_valid_till setup_completed_at otp_secret_key otp_required
+       ical_secret_key ical_categories id ifes_data_sharing_consented_at
+       info_in_almanak_consented_at sofia_sharing_consented_at]
   end
 
   def otp_already_required_error

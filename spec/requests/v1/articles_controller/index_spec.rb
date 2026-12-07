@@ -23,5 +23,17 @@ describe V1::ArticlesController do
     it_behaves_like 'a publicly visible index request' do
       let(:model_name) { :article }
     end
+
+    describe 'sorting pinned articles first' do
+      subject(:request) { get("#{record_url}?sort=-pinned,title") }
+
+      include_context 'when authenticated'
+
+      let(:pinned) { create(:article, :pinned, :public, title: 'Z') }
+
+      before { records && pinned }
+
+      it { expect(json_object_ids.first).to eq pinned.id }
+    end
   end
 end

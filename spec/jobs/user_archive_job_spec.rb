@@ -78,8 +78,6 @@ RSpec.describe UserArchiveJob do
 
     describe 'other entities are destroyed' do
       before do
-        create(:board_room_presence, user:)
-        create(:study_room_presence, user:)
         create(:mandate, user:)
         create(:transaction, user:)
         create(:mail_alias, user:)
@@ -88,8 +86,6 @@ RSpec.describe UserArchiveJob do
         create(:photo_tag, tagged_user: user)
       end
 
-      it { expect { job }.to change(BoardRoomPresence, :count).by(-1) }
-      it { expect { job }.to change(StudyRoomPresence, :count).by(-1) }
       it { expect { job }.to change(Debit::Mandate, :count).by(-1) }
       it { expect { job }.to change(Debit::Transaction, :count).by(-1) }
       it { expect { job }.to change(MailAlias, :count).by(-1) }
@@ -131,9 +127,7 @@ RSpec.describe UserArchiveJob do
 
       before do
         archive_user
-        [create(:board_room_presence, user:),
-         create(:study_room_presence, user:),
-         create(:mandate, user:),
+        [create(:mandate, user:),
          create(:transaction, user:),
          create(:mail_alias, user:),
          create(:membership, user:),
@@ -145,7 +139,7 @@ RSpec.describe UserArchiveJob do
 
       it { expect { job }.to change { User.exists?(user.id) }.from(true).to(false) }
 
-      [BoardRoomPresence, StudyRoomPresence, Debit::Mandate, Debit::Transaction, MailAlias,
+      [Debit::Mandate, Debit::Transaction, MailAlias,
        Membership, PermissionsUsers, PhotoTag, Declaration, Forum::ReadThread].each do |model|
         it { expect { job }.to change { model.only_deleted.count }.by(-1) }
       end

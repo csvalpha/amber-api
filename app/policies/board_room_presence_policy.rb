@@ -1,2 +1,0 @@
-class BoardRoomPresencePolicy < ApplicationPolicy
-end

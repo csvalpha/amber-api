@@ -15,8 +15,6 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :permissions_users, class_name: 'PermissionsUsers', dependent: :delete_all
   has_many :user_permissions, through: :permissions_users, source: :permission
   has_many :article_comments, foreign_key: :author_id
-  has_many :board_room_presences, dependent: :delete_all
-  has_many :study_room_presences, dependent: :delete_all
   has_many :photo_comments, foreign_key: :author_id
   has_many :created_photo_tags, class_name: 'PhotoTag', foreign_key: :author_id,
                                 dependent: :delete_all
@@ -81,7 +79,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   after_commit :sync_mail_aliases
 
   scope :activated, -> { where(activated_at: ...Time.zone.now) }
-  scope :sofia_users, -> { where(allow_sofia_sharing: true) }
+  timestamp_flag :ifes_data_sharing_preference, column: :ifes_data_sharing_consented_at
+  timestamp_flag :info_in_almanak, column: :info_in_almanak_consented_at
+  timestamp_flag :allow_sofia_sharing, column: :sofia_sharing_consented_at
+  timestamp_flag :setup_complete, column: :setup_completed_at
+
+  scope :sofia_users, -> { allow_sofia_sharing }
   scope :login_enabled, -> { where(login_enabled: true) }
   scope :sidekiq_access, -> { where(sidekiq_access: true) }
   scope :birthday, lambda { |month = Time.zone.now.month, day = Time.zone.now.day|
@@ -175,7 +178,8 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def self.valid_csv_attributes
-    column_names.map(&:to_sym) + %i[full_name avatar_url]
+    column_names.map(&:to_sym) + %i[full_name avatar_url ifes_data_sharing_preference
+                                    info_in_almanak allow_sofia_sharing setup_complete]
   end
 
   def to_ical # rubocop:disable Metrics/AbcSize
@@ -207,7 +211,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def allow_sofia_sharing_valid?
-    return false unless allow_sofia_sharing_changed?(from: true, to: false)
+    return false unless sofia_sharing_consented_at_changed?(to: nil)
 
     errors.add(:allow_sofia_sharing,
                'before being removed from sofia your credits needs to be zero.
