@@ -1,4 +1,5 @@
-shared_examples 'a permissible model' do
+# v2 answers 404 for a record outside the policy scope, v1 answered 403
+shared_examples 'a permissible model' do |hidden_response: '403 Forbidden'|
   let(:request) { get(record_url) }
 
   context 'when not authenticated' do
@@ -8,7 +9,7 @@ shared_examples 'a permissible model' do
   context 'when authenticated' do
     include_context 'when authenticated'
 
-    it_behaves_like '403 Forbidden'
+    it_behaves_like hidden_response
 
     context 'when with permission' do
       include_context 'when authenticated' do
