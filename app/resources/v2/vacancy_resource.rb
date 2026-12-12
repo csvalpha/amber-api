@@ -1,0 +1,28 @@
+class V2::VacancyResource < V2::ApplicationResource
+  attribute :title, :string
+  attribute :description, :string
+  attribute :description_camofied, :string, only: [:readable] do
+    camofy(@object.description)
+  end
+  attribute :workload, :string
+  attribute :workload_peak, :string
+  attribute :contact, :string
+  attribute :deadline, :date
+  attribute :cover_photo, :string, only: [:writable]
+  attribute :cover_photo_url, :string, only: [:readable] do
+    @object.cover_photo.url
+  end
+  attribute :author_name, :string, only: [:readable] do
+    @object.group ? @object.group.name : @object.author.full_name
+  end
+  attribute :avatar_thumb_url, :string, only: [:readable] do
+    (@object.group || @object.author).avatar.thumb.url
+  end
+  attribute :group_id, :integer, only: %i[writable filterable]
+
+  belongs_to :group
+  belongs_to :author, resource: V2::UserResource
+
+  sets_author
+  requires_group_membership
+end

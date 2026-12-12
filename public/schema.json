@@ -1,0 +1,5106 @@
+{
+  "resources": [
+    {
+      "name": "V2::ActivityResource",
+      "type": "activities",
+      "graphql_entrypoint": "activities",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "title": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description_camofied": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "price": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "location": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "start_time": {
+          "type": "datetime",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "end_time": {
+          "type": "datetime",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "category": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "publicly_visible": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "form_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "title": {},
+        "description": {},
+        "price": {},
+        "location": {},
+        "start_time": {},
+        "end_time": {},
+        "category": {},
+        "publicly_visible": {},
+        "form_respond_until": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "form_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        },
+        "upcoming": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "closing": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "form": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::FormResource",
+          "linkage": true
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::AlumniContributionResource",
+      "type": "alumni_contributions",
+      "graphql_entrypoint": "alumniContributions",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "sponsoring_amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "help_digtus": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "help_kring": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "help_vereniging": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "help_anders": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": "guarded",
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "sponsoring_amount": {},
+        "help_digtus": {},
+        "help_kring": {},
+        "help_vereniging": {},
+        "help_anders": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::ArticleCommentResource",
+      "type": "article_comments",
+      "graphql_entrypoint": "articleComments",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "content": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "article_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "content": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "article_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "article": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::ArticleResource",
+          "linkage": true
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::ArticleResource",
+      "type": "articles",
+      "graphql_entrypoint": "articles",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "title": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "content": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "content_camofied": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "publicly_visible": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "pinned": {
+          "type": "boolean",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "cover_photo": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "amount_of_comments": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "author_name": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "avatar_thumb_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "title": {},
+        "content": {},
+        "publicly_visible": {},
+        "pinned": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        },
+        "comments": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::ArticleCommentResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Debit::CollectionResource",
+      "type": "collections",
+      "graphql_entrypoint": "collections",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "name": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "import_file": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "finalized_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "pending_declaration_credits": {
+          "type": "array",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "name": {},
+        "date": {},
+        "finalized_at": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "transactions": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Debit::TransactionResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Debit::MandateResource",
+      "type": "mandates",
+      "graphql_entrypoint": "mandates",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "start_date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "end_date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "iban": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "iban_holder": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "start_date": {},
+        "end_date": {},
+        "iban": {},
+        "iban_holder": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Debit::TransactionResource",
+      "type": "transactions",
+      "graphql_entrypoint": "transactions",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "collection_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "description": {},
+        "amount": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "collection_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "declaration_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "collection": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Debit::CollectionResource",
+          "linkage": true
+        },
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "declaration": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::DeclarationResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::DeclarationResource",
+      "type": "declarations",
+      "graphql_entrypoint": "declarations",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "purchase_date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "receipt": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "has_receipt": {
+          "type": "boolean",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "missing_receipt_reason": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "status": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "rejection_reason": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "include_in_next_collection": {
+          "type": "boolean",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "approved_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "paid_amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "open_amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "pdf_uploaded_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "pdf_filename": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "manually_paid_amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "manually_paid_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "amount": {},
+        "description": {},
+        "purchase_date": {},
+        "missing_receipt_reason": {},
+        "status": {},
+        "rejection_reason": {},
+        "include_in_next_collection": {},
+        "approved_at": {},
+        "pdf_uploaded_at": {},
+        "manually_paid_amount": {},
+        "manually_paid_at": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ]
+        },
+        "include_in_next_collection": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "approved_by": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "manually_paid_by": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "transactions": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Debit::TransactionResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::ClosedQuestionAnswerResource",
+      "type": "closed_question_answers",
+      "graphql_entrypoint": "closedQuestionAnswers",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "response_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "option_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "response_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "option_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "response": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::ResponseResource",
+          "linkage": true
+        },
+        "option": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::ClosedQuestionOptionResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::ClosedQuestionOptionResource",
+      "type": "closed_question_options",
+      "graphql_entrypoint": "closedQuestionOptions",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "option": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "position": {
+          "type": "integer",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "question_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "option": {},
+        "position": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "question_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "question": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::ClosedQuestionResource",
+          "linkage": true
+        },
+        "answers": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::ClosedQuestionResource",
+      "type": "closed_questions",
+      "graphql_entrypoint": "closedQuestions",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "question": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "field_type": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "required": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "position": {
+          "type": "integer",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "form_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "question": {},
+        "field_type": {},
+        "required": {},
+        "position": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "form_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "form": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::FormResource",
+          "linkage": true
+        },
+        "options": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::ClosedQuestionOptionResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::FormResource",
+      "type": "forms",
+      "graphql_entrypoint": "forms",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "respond_from": {
+          "type": "datetime",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "respond_until": {
+          "type": "datetime",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "amount_of_responses": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "current_user_response_id": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "current_user_response_completed": {
+          "type": "boolean",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "respond_from": {},
+        "respond_until": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        },
+        "responses": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::ResponseResource"
+        },
+        "open_questions": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::OpenQuestionResource"
+        },
+        "closed_questions": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::ClosedQuestionResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::OpenQuestionAnswerResource",
+      "type": "open_question_answers",
+      "graphql_entrypoint": "openQuestionAnswers",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "answer": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "response_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "question_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "answer": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "response_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "question_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "response": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::ResponseResource",
+          "linkage": true
+        },
+        "question": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::OpenQuestionResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::OpenQuestionResource",
+      "type": "open_questions",
+      "graphql_entrypoint": "openQuestions",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "question": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "field_type": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "required": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "position": {
+          "type": "integer",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "form_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "question": {},
+        "field_type": {},
+        "required": {},
+        "position": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "form_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "form": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::FormResource",
+          "linkage": true
+        },
+        "answers": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Form::ResponseResource",
+      "type": "responses",
+      "graphql_entrypoint": "responses",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "completed": {
+          "type": "boolean",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "form_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "completed": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "form_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "form": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::FormResource",
+          "linkage": true
+        },
+        "open_question_answers": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        },
+        "closed_question_answers": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Forum::CategoryResource",
+      "type": "categories",
+      "graphql_entrypoint": "categories",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "name": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "amount_of_threads": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "name": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "threads": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Forum::ThreadResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Forum::PostResource",
+      "type": "posts",
+      "graphql_entrypoint": "posts",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "message": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "message_camofied": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "thread_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "message": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "thread_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "thread": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Forum::ThreadResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::Forum::ThreadResource",
+      "type": "threads",
+      "graphql_entrypoint": "threads",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "title": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "closed_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "amount_of_posts": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "read": {
+          "type": "boolean",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "category_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "title": {},
+        "closed_at": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "category_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "category": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Forum::CategoryResource",
+          "linkage": true
+        },
+        "posts": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Forum::PostResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::GroupResource",
+      "type": "groups",
+      "graphql_entrypoint": "groups",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "name": {
+          "type": "string",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "description_camofied": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "kind": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "recognized_at_gma": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "rejected_at_gma": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "administrative": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "avatar": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "avatar_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "avatar_thumb_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "permission_ids": {
+          "type": "array_of_integers",
+          "readable": false,
+          "writable": "guarded",
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "name": {},
+        "description": {},
+        "kind": {},
+        "recognized_at_gma": {},
+        "rejected_at_gma": {},
+        "administrative": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        },
+        "kind": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ]
+        },
+        "active": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "administrative": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "active_user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "users": {
+          "type": "many_to_many",
+          "description": null,
+          "resource": "V2::UserResource"
+        },
+        "permissions": {
+          "type": "many_to_many",
+          "description": null,
+          "resource": "V2::PermissionResource"
+        },
+        "memberships": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::MembershipResource"
+        },
+        "mail_aliases": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::MailAliasResource"
+        },
+        "articles": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::ArticleResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::MailAliasResource",
+      "type": "mail_aliases",
+      "graphql_entrypoint": "mailAliases",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "email": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "moderation_type": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "smtp_enabled": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "last_received_at": {
+          "type": "datetime",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "moderator_group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "email": {},
+        "moderation_type": {},
+        "description": {},
+        "smtp_enabled": {},
+        "last_received_at": {
+          "guard": true
+        }
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "moderator_group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        },
+        "active_member_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        },
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "moderator_group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::MembershipResource",
+      "type": "memberships",
+      "graphql_entrypoint": "memberships",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "start_date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "end_date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "function": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "start_date": {},
+        "end_date": {},
+        "function": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::PermissionResource",
+      "type": "permissions",
+      "graphql_entrypoint": "permissions",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "name": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "name": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "effective_user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "user_id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {},
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::PhotoAlbumResource",
+      "type": "photo_albums",
+      "graphql_entrypoint": "photoAlbums",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "title": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "date": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "visibility": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "title": {},
+        "date": {},
+        "visibility": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        },
+        "without_photo_tags": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "photos": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::PhotoResource"
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::PhotoCommentResource",
+      "type": "photo_comments",
+      "graphql_entrypoint": "photoComments",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "content": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "photo_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "content": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "photo_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "photo": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::PhotoResource",
+          "linkage": true
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::PhotoResource",
+      "type": "photos",
+      "graphql_entrypoint": "photos",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "image_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "image_thumb_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "image_medium_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "amount_of_comments": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "amount_of_tags": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_make": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_model": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_exposure_time": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_aperture_value": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_iso_speed_ratings": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_copyright": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_lens_model": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_date_time_original": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "exif_focal_length": {
+          "type": "integer",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "exif_make": {},
+        "exif_model": {},
+        "exif_exposure_time": {},
+        "exif_aperture_value": {},
+        "exif_iso_speed_ratings": {},
+        "exif_copyright": {},
+        "exif_lens_model": {},
+        "exif_date_time_original": {},
+        "exif_focal_length": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "photo_album_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "with_comments": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "with_tags": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "tagged_user_id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "photo_album": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::PhotoAlbumResource",
+          "linkage": true
+        },
+        "uploader": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "comments": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::PhotoCommentResource"
+        },
+        "tags": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::PhotoTagResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::PhotoTagResource",
+      "type": "photo_tags",
+      "graphql_entrypoint": "photoTags",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "x": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "y": {
+          "type": "float",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "photo_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "tagged_user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "x": {},
+        "y": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "photo_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "tagged_user_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "author_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "photo": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::PhotoResource",
+          "linkage": true
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "tagged_user": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::PollResource",
+      "type": "polls",
+      "graphql_entrypoint": "polls",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "form_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "form_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "form": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::Form::FormResource",
+          "linkage": true
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::RoomAdvertResource",
+      "type": "room_adverts",
+      "graphql_entrypoint": "roomAdverts",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "house_name": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "contact": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "location": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "available_from": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description_camofied": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "publicly_visible": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "author_name": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "house_name": {},
+        "contact": {},
+        "location": {},
+        "available_from": {},
+        "description": {},
+        "publicly_visible": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::StaticPageResource",
+      "type": "static_pages",
+      "graphql_entrypoint": "staticPages",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "title": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "content": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "content_camofied": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "slug": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "publicly_visible": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "category": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "title": {},
+        "content": {},
+        "slug": {},
+        "publicly_visible": {},
+        "category": {}
+      },
+      "filters": {
+        "id": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {},
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::StoredMailResource",
+      "type": "stored_mails",
+      "graphql_entrypoint": "storedMails",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "received_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "sender": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "subject": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "plain_body": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "attachments": {
+          "type": "array",
+          "readable": true,
+          "writable": false,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "mail_alias_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "mail_alias": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::MailAliasResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::UserResource",
+      "type": "users",
+      "graphql_entrypoint": "users",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "username": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "first_name": {
+          "type": "string",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "last_name_prefix": {
+          "type": "string",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "last_name": {
+          "type": "string",
+          "readable": true,
+          "writable": "guarded",
+          "description": null
+        },
+        "full_name": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "nickname": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "avatar": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "avatar_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "avatar_thumb_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "login_enabled": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "otp_required": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "activated_at": {
+          "type": "datetime",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "emergency_contact": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "emergency_number": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "almanak_subscription_preference": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "digtus_subscription_preference": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "user_details_sharing_preference": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "sidekiq_access": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "picture_publication_preference": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "ifes_data_sharing_preference": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "info_in_almanak": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "allow_sofia_sharing": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "setup_complete": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "ical_secret_key": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "ical_categories": {
+          "type": "array_of_strings",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "password": {
+          "type": "string",
+          "readable": false,
+          "writable": "guarded",
+          "description": null
+        },
+        "email": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "birthday": {
+          "type": "date",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
+        "address": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "postcode": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "city": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "phone_number": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "food_preferences": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "study": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "start_study": {
+          "type": "date",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "vegetarian": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "trailer_drivers_license": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": true,
+          "description": null
+        },
+        "user_permission_ids": {
+          "type": "array_of_integers",
+          "readable": false,
+          "writable": "guarded",
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "username": {},
+        "first_name": {},
+        "last_name_prefix": {},
+        "last_name": {},
+        "nickname": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        },
+        "me": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "group": {
+          "type": "string",
+          "operators": [
+            "eq",
+            "not_eq",
+            "eql",
+            "not_eql",
+            "prefix",
+            "not_prefix",
+            "suffix",
+            "not_suffix",
+            "match",
+            "not_match"
+          ],
+          "single": true
+        },
+        "upcoming_birthdays": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        }
+      },
+      "relationships": {
+        "memberships": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::MembershipResource"
+        },
+        "groups": {
+          "type": "many_to_many",
+          "description": null,
+          "resource": "V2::GroupResource"
+        },
+        "active_groups": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::GroupResource"
+        },
+        "user_permissions": {
+          "type": "many_to_many",
+          "description": null,
+          "resource": "V2::PermissionResource"
+        },
+        "permissions": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::PermissionResource"
+        },
+        "mail_aliases": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::MailAliasResource"
+        },
+        "group_mail_aliases": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::MailAliasResource"
+        },
+        "mandates": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::Debit::MandateResource"
+        },
+        "created_photo_tags": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::PhotoTagResource"
+        },
+        "photo_tags": {
+          "type": "has_many",
+          "description": null,
+          "resource": "V2::PhotoTagResource"
+        },
+        "photos": {
+          "type": "many_to_many",
+          "description": null,
+          "resource": "V2::PhotoResource"
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    },
+    {
+      "name": "V2::VacancyResource",
+      "type": "vacancies",
+      "graphql_entrypoint": "vacancies",
+      "description": null,
+      "attributes": {
+        "id": {
+          "type": "integer_id",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "created_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "updated_at": {
+          "type": "datetime",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "title": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "description_camofied": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "workload": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "workload_peak": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "contact": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "deadline": {
+          "type": "date",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo": {
+          "type": "string",
+          "readable": false,
+          "writable": true,
+          "description": null
+        },
+        "cover_photo_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "author_name": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "avatar_thumb_url": {
+          "type": "string",
+          "readable": true,
+          "writable": false,
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
+        }
+      },
+      "extra_attributes": {},
+      "sorts": {
+        "id": {},
+        "created_at": {},
+        "updated_at": {},
+        "title": {},
+        "description": {},
+        "workload": {},
+        "workload_peak": {},
+        "contact": {},
+        "deadline": {}
+      },
+      "filters": {
+        "id": {
+          "type": "integer_id",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        }
+      },
+      "relationships": {
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
+          "linkage": true
+        },
+        "author": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "linkage": true
+        }
+      },
+      "stats": {
+        "total": [
+          "count"
+        ]
+      },
+      "default_page_size": 25
+    }
+  ],
+  "endpoints": {
+    "/v2/activities": {
+      "actions": {
+        "index": {
+          "resource": "V2::ActivityResource"
+        },
+        "show": {
+          "resource": "V2::ActivityResource"
+        },
+        "create": {
+          "resource": "V2::ActivityResource"
+        },
+        "update": {
+          "resource": "V2::ActivityResource"
+        },
+        "destroy": {
+          "resource": "V2::ActivityResource"
+        }
+      }
+    },
+    "/v2/alumni_contributions": {
+      "actions": {
+        "index": {
+          "resource": "V2::AlumniContributionResource"
+        },
+        "show": {
+          "resource": "V2::AlumniContributionResource"
+        },
+        "create": {
+          "resource": "V2::AlumniContributionResource"
+        },
+        "update": {
+          "resource": "V2::AlumniContributionResource"
+        },
+        "destroy": {
+          "resource": "V2::AlumniContributionResource"
+        }
+      }
+    },
+    "/v2/article_comments": {
+      "actions": {
+        "index": {
+          "resource": "V2::ArticleCommentResource"
+        },
+        "show": {
+          "resource": "V2::ArticleCommentResource"
+        },
+        "create": {
+          "resource": "V2::ArticleCommentResource"
+        },
+        "update": {
+          "resource": "V2::ArticleCommentResource"
+        },
+        "destroy": {
+          "resource": "V2::ArticleCommentResource"
+        }
+      }
+    },
+    "/v2/articles": {
+      "actions": {
+        "index": {
+          "resource": "V2::ArticleResource"
+        },
+        "show": {
+          "resource": "V2::ArticleResource"
+        },
+        "create": {
+          "resource": "V2::ArticleResource"
+        },
+        "update": {
+          "resource": "V2::ArticleResource"
+        },
+        "destroy": {
+          "resource": "V2::ArticleResource"
+        }
+      }
+    },
+    "/v2/debit/collections": {
+      "actions": {
+        "index": {
+          "resource": "V2::Debit::CollectionResource"
+        },
+        "show": {
+          "resource": "V2::Debit::CollectionResource"
+        },
+        "create": {
+          "resource": "V2::Debit::CollectionResource"
+        },
+        "update": {
+          "resource": "V2::Debit::CollectionResource"
+        },
+        "destroy": {
+          "resource": "V2::Debit::CollectionResource"
+        }
+      }
+    },
+    "/v2/debit/mandates": {
+      "actions": {
+        "index": {
+          "resource": "V2::Debit::MandateResource"
+        },
+        "show": {
+          "resource": "V2::Debit::MandateResource"
+        },
+        "create": {
+          "resource": "V2::Debit::MandateResource"
+        },
+        "update": {
+          "resource": "V2::Debit::MandateResource"
+        }
+      }
+    },
+    "/v2/debit/transactions": {
+      "actions": {
+        "index": {
+          "resource": "V2::Debit::TransactionResource"
+        },
+        "show": {
+          "resource": "V2::Debit::TransactionResource"
+        },
+        "create": {
+          "resource": "V2::Debit::TransactionResource"
+        },
+        "update": {
+          "resource": "V2::Debit::TransactionResource"
+        },
+        "destroy": {
+          "resource": "V2::Debit::TransactionResource"
+        }
+      }
+    },
+    "/v2/declarations": {
+      "actions": {
+        "index": {
+          "resource": "V2::DeclarationResource"
+        },
+        "show": {
+          "resource": "V2::DeclarationResource"
+        },
+        "create": {
+          "resource": "V2::DeclarationResource"
+        },
+        "update": {
+          "resource": "V2::DeclarationResource"
+        },
+        "destroy": {
+          "resource": "V2::DeclarationResource"
+        }
+      }
+    },
+    "/v2/form/closed_question_answers": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        },
+        "show": {
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        },
+        "create": {
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        },
+        "update": {
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::ClosedQuestionAnswerResource"
+        }
+      }
+    },
+    "/v2/form/closed_question_options": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::ClosedQuestionOptionResource"
+        },
+        "show": {
+          "resource": "V2::Form::ClosedQuestionOptionResource"
+        },
+        "create": {
+          "resource": "V2::Form::ClosedQuestionOptionResource"
+        },
+        "update": {
+          "resource": "V2::Form::ClosedQuestionOptionResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::ClosedQuestionOptionResource"
+        }
+      }
+    },
+    "/v2/form/closed_questions": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::ClosedQuestionResource"
+        },
+        "show": {
+          "resource": "V2::Form::ClosedQuestionResource"
+        },
+        "create": {
+          "resource": "V2::Form::ClosedQuestionResource"
+        },
+        "update": {
+          "resource": "V2::Form::ClosedQuestionResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::ClosedQuestionResource"
+        }
+      }
+    },
+    "/v2/form/forms": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::FormResource"
+        },
+        "show": {
+          "resource": "V2::Form::FormResource"
+        },
+        "create": {
+          "resource": "V2::Form::FormResource"
+        },
+        "update": {
+          "resource": "V2::Form::FormResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::FormResource"
+        }
+      }
+    },
+    "/v2/form/open_question_answers": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        },
+        "show": {
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        },
+        "create": {
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        },
+        "update": {
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::OpenQuestionAnswerResource"
+        }
+      }
+    },
+    "/v2/form/open_questions": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::OpenQuestionResource"
+        },
+        "show": {
+          "resource": "V2::Form::OpenQuestionResource"
+        },
+        "create": {
+          "resource": "V2::Form::OpenQuestionResource"
+        },
+        "update": {
+          "resource": "V2::Form::OpenQuestionResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::OpenQuestionResource"
+        }
+      }
+    },
+    "/v2/form/responses": {
+      "actions": {
+        "index": {
+          "resource": "V2::Form::ResponseResource"
+        },
+        "show": {
+          "resource": "V2::Form::ResponseResource"
+        },
+        "create": {
+          "resource": "V2::Form::ResponseResource"
+        },
+        "update": {
+          "resource": "V2::Form::ResponseResource"
+        },
+        "destroy": {
+          "resource": "V2::Form::ResponseResource"
+        }
+      }
+    },
+    "/v2/forum/categories": {
+      "actions": {
+        "index": {
+          "resource": "V2::Forum::CategoryResource"
+        },
+        "show": {
+          "resource": "V2::Forum::CategoryResource"
+        },
+        "create": {
+          "resource": "V2::Forum::CategoryResource"
+        },
+        "update": {
+          "resource": "V2::Forum::CategoryResource"
+        },
+        "destroy": {
+          "resource": "V2::Forum::CategoryResource"
+        }
+      }
+    },
+    "/v2/forum/posts": {
+      "actions": {
+        "index": {
+          "resource": "V2::Forum::PostResource"
+        },
+        "show": {
+          "resource": "V2::Forum::PostResource"
+        },
+        "create": {
+          "resource": "V2::Forum::PostResource"
+        },
+        "update": {
+          "resource": "V2::Forum::PostResource"
+        },
+        "destroy": {
+          "resource": "V2::Forum::PostResource"
+        }
+      }
+    },
+    "/v2/forum/threads": {
+      "actions": {
+        "index": {
+          "resource": "V2::Forum::ThreadResource"
+        },
+        "show": {
+          "resource": "V2::Forum::ThreadResource"
+        },
+        "create": {
+          "resource": "V2::Forum::ThreadResource"
+        },
+        "update": {
+          "resource": "V2::Forum::ThreadResource"
+        },
+        "destroy": {
+          "resource": "V2::Forum::ThreadResource"
+        }
+      }
+    },
+    "/v2/groups": {
+      "actions": {
+        "index": {
+          "resource": "V2::GroupResource"
+        },
+        "show": {
+          "resource": "V2::GroupResource"
+        },
+        "create": {
+          "resource": "V2::GroupResource"
+        },
+        "update": {
+          "resource": "V2::GroupResource"
+        },
+        "destroy": {
+          "resource": "V2::GroupResource"
+        }
+      }
+    },
+    "/v2/mail_aliases": {
+      "actions": {
+        "index": {
+          "resource": "V2::MailAliasResource"
+        },
+        "show": {
+          "resource": "V2::MailAliasResource"
+        },
+        "create": {
+          "resource": "V2::MailAliasResource"
+        },
+        "update": {
+          "resource": "V2::MailAliasResource"
+        },
+        "destroy": {
+          "resource": "V2::MailAliasResource"
+        }
+      }
+    },
+    "/v2/memberships": {
+      "actions": {
+        "index": {
+          "resource": "V2::MembershipResource"
+        },
+        "show": {
+          "resource": "V2::MembershipResource"
+        },
+        "create": {
+          "resource": "V2::MembershipResource"
+        },
+        "update": {
+          "resource": "V2::MembershipResource"
+        },
+        "destroy": {
+          "resource": "V2::MembershipResource"
+        }
+      }
+    },
+    "/v2/permissions": {
+      "actions": {
+        "index": {
+          "resource": "V2::PermissionResource"
+        },
+        "show": {
+          "resource": "V2::PermissionResource"
+        }
+      }
+    },
+    "/v2/photo_albums": {
+      "actions": {
+        "index": {
+          "resource": "V2::PhotoAlbumResource"
+        },
+        "show": {
+          "resource": "V2::PhotoAlbumResource"
+        },
+        "create": {
+          "resource": "V2::PhotoAlbumResource"
+        },
+        "update": {
+          "resource": "V2::PhotoAlbumResource"
+        },
+        "destroy": {
+          "resource": "V2::PhotoAlbumResource"
+        }
+      }
+    },
+    "/v2/photo_comments": {
+      "actions": {
+        "index": {
+          "resource": "V2::PhotoCommentResource"
+        },
+        "show": {
+          "resource": "V2::PhotoCommentResource"
+        },
+        "create": {
+          "resource": "V2::PhotoCommentResource"
+        },
+        "update": {
+          "resource": "V2::PhotoCommentResource"
+        },
+        "destroy": {
+          "resource": "V2::PhotoCommentResource"
+        }
+      }
+    },
+    "/v2/photos": {
+      "actions": {
+        "index": {
+          "resource": "V2::PhotoResource"
+        },
+        "show": {
+          "resource": "V2::PhotoResource"
+        },
+        "destroy": {
+          "resource": "V2::PhotoResource"
+        }
+      }
+    },
+    "/v2/photo_tags": {
+      "actions": {
+        "index": {
+          "resource": "V2::PhotoTagResource"
+        },
+        "show": {
+          "resource": "V2::PhotoTagResource"
+        },
+        "create": {
+          "resource": "V2::PhotoTagResource"
+        },
+        "update": {
+          "resource": "V2::PhotoTagResource"
+        },
+        "destroy": {
+          "resource": "V2::PhotoTagResource"
+        }
+      }
+    },
+    "/v2/polls": {
+      "actions": {
+        "index": {
+          "resource": "V2::PollResource"
+        },
+        "show": {
+          "resource": "V2::PollResource"
+        },
+        "create": {
+          "resource": "V2::PollResource"
+        },
+        "update": {
+          "resource": "V2::PollResource"
+        },
+        "destroy": {
+          "resource": "V2::PollResource"
+        }
+      }
+    },
+    "/v2/room_adverts": {
+      "actions": {
+        "index": {
+          "resource": "V2::RoomAdvertResource"
+        },
+        "show": {
+          "resource": "V2::RoomAdvertResource"
+        },
+        "create": {
+          "resource": "V2::RoomAdvertResource"
+        },
+        "update": {
+          "resource": "V2::RoomAdvertResource"
+        },
+        "destroy": {
+          "resource": "V2::RoomAdvertResource"
+        }
+      }
+    },
+    "/v2/static_pages": {
+      "actions": {
+        "index": {
+          "resource": "V2::StaticPageResource"
+        },
+        "show": {
+          "resource": "V2::StaticPageResource"
+        },
+        "create": {
+          "resource": "V2::StaticPageResource"
+        },
+        "update": {
+          "resource": "V2::StaticPageResource"
+        },
+        "destroy": {
+          "resource": "V2::StaticPageResource"
+        }
+      }
+    },
+    "/v2/stored_mails": {
+      "actions": {
+        "index": {
+          "resource": "V2::StoredMailResource"
+        },
+        "show": {
+          "resource": "V2::StoredMailResource"
+        },
+        "destroy": {
+          "resource": "V2::StoredMailResource"
+        }
+      }
+    },
+    "/v2/users": {
+      "actions": {
+        "index": {
+          "resource": "V2::UserResource"
+        },
+        "show": {
+          "resource": "V2::UserResource"
+        },
+        "create": {
+          "resource": "V2::UserResource"
+        },
+        "update": {
+          "resource": "V2::UserResource"
+        }
+      }
+    },
+    "/v2/vacancies": {
+      "actions": {
+        "index": {
+          "resource": "V2::VacancyResource"
+        },
+        "show": {
+          "resource": "V2::VacancyResource"
+        },
+        "create": {
+          "resource": "V2::VacancyResource"
+        },
+        "update": {
+          "resource": "V2::VacancyResource"
+        },
+        "destroy": {
+          "resource": "V2::VacancyResource"
+        }
+      }
+    }
+  },
+  "types": {
+    "array": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_big_decimals": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_dates": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_datetimes": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_floats": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_integer_enums": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_integer_ids": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_integers": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_string_enums": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_strings": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "array_of_uuids": {
+      "kind": "array",
+      "description": "Base Type."
+    },
+    "big_decimal": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "boolean": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "date": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "datetime": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "float": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "hash": {
+      "kind": "record",
+      "description": "Base Type."
+    },
+    "integer": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "integer_enum": {
+      "kind": "scalar",
+      "description": "Integer enum type. Like a normal integer, but only eq/!eq filters. Limited to only the allowed values."
+    },
+    "integer_id": {
+      "kind": "scalar",
+      "description": "Base Type. Query/persist as integer, render as string."
+    },
+    "string": {
+      "kind": "scalar",
+      "description": "Base Type."
+    },
+    "string_enum": {
+      "kind": "scalar",
+      "description": "String enum type. Like a normal string, but only eq/!eq and case-sensitive. Limited to only the allowed values."
+    },
+    "uuid": {
+      "kind": "scalar",
+      "description": "Base Type. Like a normal string, but by default only eq/!eq and case-sensitive."
+    }
+  }
+}

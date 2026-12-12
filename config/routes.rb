@@ -107,6 +107,97 @@ Rails.application.routes.draw do
     end
   end
 
+  # Graphiti API, see app/resources/v2. Relationships are read through filters and includes
+  # (/v2/memberships?filter[user_id]=1, /v2/users/1?include=memberships), so there are no relationship routes.
+  namespace :v2 do
+    resources :activities
+    resources :alumni_contributions
+    resources :articles
+    resources :article_comments
+    resources :declarations do
+      member do
+        post :approve
+        post :reject
+        post :mark_manually_paid
+        get :receipt
+        get :pdf
+      end
+    end
+    resources :groups do
+      member do
+        get :export
+      end
+    end
+    resources :mail_aliases
+    resources :memberships
+    resources :permissions, only: %i[index show]
+    resources :photo_albums do
+      member do
+        post :dropzone
+        get :zip
+      end
+    end
+    resources :photo_comments
+    resources :photo_tags
+    resources :photos, only: %i[index show destroy]
+    resources :polls
+    resources :room_adverts
+    resources :static_pages
+    resources :stored_mails, only: %i[index show destroy] do
+      member do
+        post :accept
+        post :reject
+      end
+    end
+    get 'users/me/nextcloud', to: 'users#nextcloud'
+    resources :users, only: %i[index show create update] do
+      collection do
+        post :reset_password
+        post :batch_import
+      end
+      member do
+        post :activate_account
+        post :archive
+        post :resend_activation_mail
+        post :generate_otp_secret
+        post :activate_otp
+      end
+    end
+    resources :vacancies
+
+    namespace :debit do
+      resources :collections do
+        member do
+          get :sepa
+          post :finalize
+        end
+      end
+      resources :transactions
+      resources :mandates, only: %i[index show create update]
+    end
+
+    namespace :form do
+      resources :closed_questions
+      resources :closed_question_answers
+      resources :closed_question_options
+      resources :forms
+      resources :responses
+      resources :open_questions
+      resources :open_question_answers
+    end
+
+    namespace :forum do
+      resources :categories
+      resources :posts
+      resources :threads do
+        member do
+          post :mark_read
+        end
+      end
+    end
+  end
+  get 'v2/daily_verses', to: 'v1/daily_verses#index'
+
   get 'coffee', to: 'coffee#index'
   get 'ical/activities', to: 'v1/activities#ical'
 

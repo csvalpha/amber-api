@@ -79,11 +79,16 @@ FactoryBot:
     - "**/spec/factories/**/*.rb"
     - "**/db/seeds/*.rb"
 
+# API classes use the compact style (class V2::Debit::CollectionResource). Nested in `module V2`,
+# a model reference such as Debit::Collection would resolve to V2::Debit::Collection instead.
 Style/ClassAndModuleChildren:
   Exclude:
     - 'app/controllers/v1/**/*'
     - 'app/resources/v1/**/*'
     - 'app/processors/v1/**/*'
+    - 'app/controllers/v2/**/*'
+    - 'app/controllers/concerns/v2/**/*'
+    - 'app/resources/v2/**/*'
 
 Style/Documentation:
   Enabled: false

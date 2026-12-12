@@ -140,6 +140,11 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     Permission.where(id: permission_ids)
   end
 
+  # The permissions (#permissions) the v2 API loaded for a list of users in one query (see V2::UserResource)
+  def effective_permissions
+    @effective_permissions ||= []
+  end
+
   def permission_ids
     user_permissions.map(&:id) + group_permissions.map(&:id)
   end

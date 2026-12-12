@@ -1,31 +1,7 @@
 class V1::StoredMailsController < V1::ApplicationController
-  before_action :set_model, only: %i[accept reject]
-  before_action :check_improvmx_limit, only: %i[accept]
-
-  def accept
-    authorize @model
-
-    MailForwardJob.perform_later(@model)
-    MailModerationMailer.accept_email(@model.sender, @model, current_user).deliver_later
-
-    @model.destroy
-
-    Rails.cache.write('improvmx_send', 1, expires_in: ttl_to_midnight)
-  end
-
-  def reject
-    authorize @model
-
-    MailModerationMailer.reject_email(@model.sender, @model, current_user).deliver_later
-
-    @model.destroy
-  end
+  include StoredMailActions
 
   private
-
-  def check_improvmx_limit
-    limit_error if Rails.cache.exist?('improvmx_send')
-  end
 
   def limit_error
     render json: {
@@ -36,9 +12,5 @@ class V1::StoredMailsController < V1::ApplicationController
         status: 422
       }]
     }, status: :unprocessable_entity
-  end
-
-  def ttl_to_midnight
-    24.hours.seconds - Time.zone.now.seconds_since_midnight
   end
 end

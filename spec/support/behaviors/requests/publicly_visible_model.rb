@@ -1,9 +1,10 @@
-shared_examples 'a publicly visible model' do
+# v2 answers 404 for a record outside the policy scope, v1 answered 403
+shared_examples 'a publicly visible model' do |hidden_response: '403 Forbidden'|
   context 'when not publicly visible' do
     subject(:request) { get(record_url) }
 
     context 'when not authenticated' do
-      it_behaves_like '403 Forbidden'
+      it_behaves_like hidden_response
     end
 
     context 'when authenticated' do
