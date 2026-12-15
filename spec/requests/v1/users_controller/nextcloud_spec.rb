@@ -19,6 +19,7 @@ describe V1::UsersController do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(json['id']).to eq user.id }
         it { expect(json['displayName']).to eq user.full_name }
         it { expect(json['email']).to eq user.email }

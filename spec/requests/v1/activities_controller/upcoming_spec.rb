@@ -54,6 +54,7 @@ describe V1::ActivitiesController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids.count).to equal(7) }
       it { expect(json_object_ids).to include(far_future_activities[0].id) }
       it { expect(json_object_ids).to include(far_future_activities[1].id) }

@@ -17,6 +17,7 @@ describe V1::Form::FormsController do
 
     context 'when not authenticated' do
       it_behaves_like '401 Unauthorized'
+
       it { expect { request }.not_to(change { record.class.count }) }
     end
 
@@ -24,6 +25,7 @@ describe V1::Form::FormsController do
       include_context 'when authenticated'
 
       it_behaves_like '403 Forbidden'
+
       it { expect { request }.not_to(change { record.class.count }) }
 
       context 'when with permission' do

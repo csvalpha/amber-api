@@ -26,6 +26,7 @@ shared_examples 'a creatable and permissible model' do |incorrect_data_response_
     subject(:request) { valid_request }
 
     it_behaves_like '401 Unauthorized'
+
     it { expect { request }.not_to(change { record.class.count }) }
   end
 
@@ -35,6 +36,7 @@ shared_examples 'a creatable and permissible model' do |incorrect_data_response_
     subject(:request) { valid_request }
 
     it_behaves_like '403 Forbidden'
+
     it { expect { request }.not_to(change { record.class.count }) }
 
     context 'when with permission' do
@@ -43,12 +45,14 @@ shared_examples 'a creatable and permissible model' do |incorrect_data_response_
       end
 
       it_behaves_like '201 Created'
+
       it { expect { request }.to(change { record.class.count }.by(1)) }
 
       context 'when using incorrect data' do
         subject(:request) { invalid_request }
 
         it_behaves_like incorrect_data_response_behaves_like
+
         it { expect { request }.not_to(change { record.class.count }) }
       end
     end
@@ -59,12 +63,14 @@ shared_examples 'a creatable and permissible model' do |incorrect_data_response_
       end
 
       it_behaves_like '201 Created'
+
       it { expect { request }.to(change { record.class.count }.by(1)) }
 
       context 'when using incorrect data' do
         subject(:request) { invalid_request }
 
         it_behaves_like incorrect_data_response_behaves_like
+
         it { expect { request }.not_to(change { record.class.count }) }
       end
     end

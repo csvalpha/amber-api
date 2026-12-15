@@ -20,6 +20,7 @@ describe V1::DeclarationsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids).to contain_exactly(records.first.id) }
       it { expect(json['data'].first['attributes']).not_to have_key('receipt') }
       it { expect(json['data'].first['attributes']).to include('paid_amount', 'open_amount', 'has_receipt') }
@@ -33,6 +34,7 @@ describe V1::DeclarationsController do
       before { records }
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids).to match_array(records.map(&:id)) }
 
       it_behaves_like 'a filterable model for', %i[user]
