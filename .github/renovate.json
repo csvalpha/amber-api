@@ -12,6 +12,13 @@
       "matchPackageNames": ["jsonapi-resources"],
       "groupName": "jsonapi-resources",
       "groupSlug": "jsonapi-resources"
+    },
+    {
+      "description": "Keep Rails minor and patch updates out of the grouped bundler PR; majors already get their own Ruby on Rails PR",
+      "matchPackageNames": ["rails"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "rails",
+      "groupSlug": "rails"
     }
   ]
 }
