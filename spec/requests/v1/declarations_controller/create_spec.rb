@@ -50,6 +50,32 @@ describe V1::DeclarationsController do
         it_behaves_like '422 Unprocessable Content'
       end
 
+      context 'when with a committee, remarks and paid by Alpha' do
+        let(:group) { create(:group, declarations_allowed: true) }
+        let(:attributes) { super().merge(remarks: 'Voor de borrel', paid_by_alpha: true) }
+        let(:request) do
+          post(record_url, data: { type: 'declarations', attributes:,
+                                   relationships: { group: { data: { id: group.id, type: 'groups' } } } })
+        end
+
+        it_behaves_like '201 Created'
+
+        it do
+          expect(request && Declaration.last).to have_attributes(group:, remarks: 'Voor de borrel',
+                                                                 paid_by_alpha?: true)
+        end
+      end
+
+      context 'when with a committee that does not allow declarations' do
+        let(:group) { create(:group, declarations_allowed: false) }
+        let(:request) do
+          post(record_url, data: { type: 'declarations', attributes:,
+                                   relationships: { group: { data: { id: group.id, type: 'groups' } } } })
+        end
+
+        it_behaves_like '422 Unprocessable Content'
+      end
+
       context 'when trying to set the status' do
         let(:attributes) { super().merge(status: 'approved') }
 

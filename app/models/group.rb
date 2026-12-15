@@ -23,6 +23,8 @@ class Group < ApplicationRecord
   }
 
   timestamp_flag :administrative
+  # Whether the group can be chosen as the committee of a declaration
+  timestamp_flag :declarations_allowed
 
   validates :name, presence: true
   validates :kind, presence: true, inclusion: {
