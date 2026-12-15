@@ -84,6 +84,23 @@ RSpec.describe UserArchiveJob do
       end
     end
 
+    describe 'activities with form responses' do
+      let(:activity) { create(:activity, :with_form, author: user) }
+
+      before do
+        archive_user
+        create(:response, form: activity.form)
+        allow(Rails.logger).to receive(:warn)
+      end
+
+      it { expect { job }.to change { activity.reload.author_id }.from(user.id).to(0) }
+
+      it do
+        job
+        expect(Rails.logger).not_to have_received(:warn)
+      end
+    end
+
     describe 'other entities are destroyed' do
       before do
         create(:mandate, user:)
