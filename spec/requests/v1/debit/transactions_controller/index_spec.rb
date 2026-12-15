@@ -24,6 +24,7 @@ describe V1::Debit::TransactionsController do
           subject(:request) { get("#{record_url}?filter[user]=#{records.second.user.id}") }
 
           it_behaves_like '200 OK'
+
           it { expect(json_object_ids).to be_empty }
         end
       end
@@ -60,6 +61,7 @@ describe V1::Debit::TransactionsController do
         before { other_transaction }
 
         it_behaves_like '200 OK'
+
         it { expect(json_object_ids).to contain_exactly(records.first.id) }
       end
     end
