@@ -10,8 +10,18 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
     super - [:import_file]
   end
 
+  # The credits are calculated for all users (finalize! needs that), but like Debit::TransactionPolicy::Scope
+  # only users who can read all transactions see everyone's, others only their own.
+  # Doorkeeper applications have no user and get none.
   def pending_declaration_credits
-    @model.pending_declaration_credits.map do |credit|
+    return [] unless current_user
+
+    credits = @model.pending_declaration_credits
+    unless current_user.permission?(:read, Debit::Transaction)
+      credits = credits.select { |credit| credit[:declaration].user_id == current_user.id }
+    end
+
+    credits.map do |credit|
       declaration = credit[:declaration]
       { declaration_id: declaration.id, user_id: declaration.user_id,
         description: declaration.description, amount: credit[:amount] }
