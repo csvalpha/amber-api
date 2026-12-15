@@ -16,6 +16,7 @@ describe V1::DeclarationsController do
       let(:request) { get(record_url) }
 
       it_behaves_like '200 OK'
+
       it { expect(request.media_type).to eq 'image/jpeg' }
 
       context 'when the declaration has no receipt' do

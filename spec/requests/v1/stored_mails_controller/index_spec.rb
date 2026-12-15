@@ -17,6 +17,7 @@ describe V1::StoredMailsController do
       include_context 'when authenticated' do
         let(:user) { create(:user) }
       end
+
       let(:moderator_group) { create(:group, users: [user]) }
       let(:mail_alias) do
         create(:mail_alias, :with_group, :with_moderator,
@@ -32,6 +33,7 @@ describe V1::StoredMailsController do
       after { Bullet.enable = true }
 
       it_behaves_like '200 OK'
+
       it { expect(json['data'].count).to eq 2 }
     end
   end

@@ -23,6 +23,7 @@ describe V1::Debit::CollectionsController do
       include_context 'when authenticated' do
         let(:user) { create(:user, user_permission_list: ['debit/collection.create']) }
       end
+
       let(:test_file) { Rails.root.join('spec', 'support', 'files', 'collection_import.csv') }
       let(:encoded_file) { Base64.strict_encode64(File.read(test_file)) }
       let(:base64_data) { "data:text/csv;base64,#{encoded_file}" }

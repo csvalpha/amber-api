@@ -90,6 +90,7 @@ describe Doorkeeper::TokensController do
         before { user.update(otp_required: true) }
 
         it_behaves_like '400 Bad Request'
+
         it { expect(request.headers['X-Amber-OTP']).to eq 'required' }
 
         describe 'with correct OTP code' do
@@ -102,6 +103,7 @@ describe Doorkeeper::TokensController do
           before { header('X-Amber-OTP', (user.otp_code.to_i + 1).to_s) }
 
           it_behaves_like '400 Bad Request'
+
           it { expect(request.headers['X-Amber-OTP']).to eq 'invalid' }
         end
       end

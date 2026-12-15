@@ -8,5 +8,6 @@ shared_examples 'a filterable model' do
   subject(:request) { filtered_request }
 
   it_behaves_like '200 OK'
+
   it { expect(json_object_ids).to contain_exactly(records.first.id, records.second.id) }
 end

@@ -47,6 +47,7 @@ describe V1::PollsController do
       after { Bullet.enable = true }
 
       it_behaves_like '201 Created'
+
       it { expect(record.class.last.author).to eq(user) }
     end
   end

@@ -55,6 +55,7 @@ describe V1::Debit::CollectionsController do
           before { record.update!(finalized_at: Time.zone.now) }
 
           it_behaves_like '200 OK'
+
           it { expect { request }.not_to(change { record.transactions.count }) }
           it { expect { request }.not_to(change { record.reload.updated_at }) }
         end

@@ -33,6 +33,7 @@ describe V1::DeclarationsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json['included'].pluck('id')).to contain_exactly(transaction.id.to_s) }
     end
   end

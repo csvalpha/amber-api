@@ -17,6 +17,7 @@ describe V1::Debit::MandatesController do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(json_object_ids).to contain_exactly(records.first.id) }
       end
 
@@ -26,9 +27,11 @@ describe V1::Debit::MandatesController do
             create(:user, user_permission_list: ['debit/mandate.read'])
           end
         end
+
         before { records }
 
         it_behaves_like '200 OK'
+
         it { expect(json_object_ids).to match_array(records.map(&:id)) }
       end
     end

@@ -6,6 +6,7 @@ shared_examples 'a model with conditionally serializable attributes' do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json['data']['attributes'].keys).not_to include(*conditional_attributes) }
 
       context 'when also with conditional permission' do
@@ -17,6 +18,7 @@ shared_examples 'a model with conditionally serializable attributes' do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(json['data']['attributes'].keys).to include(*conditional_attributes) }
       end
     end
@@ -31,6 +33,7 @@ shared_examples 'a model with conditionally serializable attributes' do
       before { group }
 
       it_behaves_like '200 OK'
+
       it { expect(json['data']['attributes'].keys).not_to include(*conditional_attributes) }
 
       context 'when also with conditional permission' do
@@ -40,6 +43,7 @@ shared_examples 'a model with conditionally serializable attributes' do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(json['data']['attributes'].keys).to include(*conditional_attributes) }
       end
     end
