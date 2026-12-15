@@ -21,6 +21,8 @@ services:
     volumes:
       # Declaration receipts are read by DeclarationPdfJob
       - ./private_uploads:/app/private_uploads
+      # Photos and avatars are validated and removed by UserArchiveJob and SoftDeleteCleanupJob
+      - ./public/uploads:/app/public/uploads
     environment:
       - RAILS_ENV=production
       - REDIS_HOST=redis
