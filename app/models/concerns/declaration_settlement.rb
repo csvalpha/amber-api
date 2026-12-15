@@ -47,7 +47,7 @@ module DeclarationSettlement
         return false
       end
 
-      settle_declarations!(pending_declaration_credits)
+      settle!
       raise ActiveRecord::Rollback unless sepa_valid?
 
       update!(finalized_at: Time.zone.now)
@@ -56,6 +56,12 @@ module DeclarationSettlement
   end
 
   private
+
+  # Declarations first, so the cap (CollectionCap) applies to what members still owe after them
+  def settle!
+    settle_declarations!(pending_declaration_credits)
+    carry_over_above_cap!
+  end
 
   def settle_declarations!(credits)
     credits.each do |credit|

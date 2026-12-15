@@ -1,13 +1,31 @@
 class V1::Debit::CollectionResource < V1::ApplicationResource
-  attributes :name, :date, :import_file, :finalized_at, :pending_declaration_credits
+  attributes :name, :date, :import_file, :finalized_at, :pending_declaration_credits, :max_user_amount,
+             :import_total, :capped_total, :carry_over_total, :sepa_file_count
   model_name 'Debit::Collection'
   model_hint model: User, resource: V1::UserResource
 
   has_one :author,  always_include_linkage_data: true
   has_many :transactions
 
+  CAP_SUMMARY_FIELDS = %i[import_total capped_total carry_over_total sepa_file_count].freeze
+
+  # The totals of everyone are only for the treasurer, members can read collections too
   def fetchable_fields
-    super - [:import_file]
+    fields = super - [:import_file]
+    fields -= CAP_SUMMARY_FIELDS unless current_user&.permission?(:update, Debit::Collection)
+    fields
+  end
+
+  def capped_total
+    cap_summary[:capped_total]
+  end
+
+  def carry_over_total
+    cap_summary[:carry_over_total]
+  end
+
+  def sepa_file_count
+    cap_summary[:sepa_file_count]
   end
 
   # The credits are calculated for all users (finalize! needs that), but like Debit::TransactionPolicy::Scope
@@ -29,7 +47,7 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
   end
 
   def self.creatable_fields(_context)
-    %i[name date import_file]
+    %i[name date import_file max_user_amount]
   end
 
   def self.searchable_fields
@@ -42,5 +60,11 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
 
   after_create do
     CollectionImportJob.perform_later(@model.import_file, @model, context[:user])
+  end
+
+  private
+
+  def cap_summary
+    @cap_summary ||= @model.cap_summary
   end
 end

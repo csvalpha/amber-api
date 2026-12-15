@@ -7,7 +7,7 @@ RSpec.describe V1::Debit::CollectionResource, type: :resource do
   let(:resource) { described_class.new(collection, context) }
 
   describe '#creatable_fields' do
-    it { expect(described_class.creatable_fields(context)).to match_array(%i[name date import_file]) }
+    it { expect(described_class.creatable_fields(context)).to match_array(%i[name date import_file max_user_amount]) }
   end
 
   describe '#fetchable_fields' do

@@ -3,6 +3,13 @@ module Debit
     belongs_to :collection
     belongs_to :user
     belongs_to :declaration, optional: true
+    # The negative line in a finalized collection this positive line carries over (see Debit::Collection)
+    belongs_to :carried_over_from, class_name: 'Debit::Transaction', optional: true
+    has_one :carried_over_to, class_name: 'Debit::Transaction', foreign_key: :carried_over_from_id,
+                              inverse_of: :carried_over_from
+
+    # The negative line that moves the part above the cap out of a finalized collection
+    timestamp_flag :carried_over
 
     validates :description, presence: true
     validates :amount, presence: true
@@ -12,6 +19,8 @@ module Debit
     before_destroy :lock_open_collections
 
     scope :transactions_for, ->(user) { where(user:) }
+    # Carried out of a collection, but not yet into a next one (a deleted next collection frees them again)
+    scope :awaiting_carry_over, -> { carried_over.where.missing(:carried_over_to) }
 
     private
 

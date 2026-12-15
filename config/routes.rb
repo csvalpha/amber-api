@@ -78,6 +78,7 @@ Rails.application.routes.draw do
         jsonapi_relationships
         member do
           get :sepa
+          get :suggested_cap
           post :finalize
         end
       end
