@@ -60,20 +60,20 @@ class UserArchiveJob < ApplicationJob
   # That way the records keep their place when sorted on updated_at and no other records (such as
   # the form of an activity) are changed. Older records can fail validations that were added later.
   # Those are still migrated, because otherwise they keep referencing the user and block its
-  # removal, but the validation errors are logged.
+  # removal, but they are reported to Sentry so they can be fixed.
   def migrate_keep_entity_records(key, records)
     records.each do |r|
       r.assign_attributes(key => global_archive_user)
-      log_invalid_record(r) unless r.valid?
+      report_invalid_record(r) unless r.valid?
 
       r.update_columns("#{key}_id" => r.public_send("#{key}_id")) # rubocop:disable Rails/SkipsModelValidations
       r.versions.destroy_all
     end
   end
 
-  def log_invalid_record(record)
-    Rails.logger.warn("UserArchiveJob: migrating invalid #{record.class} record (ID: #{record.id}): " \
-                      "#{record.errors.full_messages.to_sentence}")
+  def report_invalid_record(record)
+    error = ActiveRecord::RecordInvalid.new(record)
+    Sentry.capture_exception(error, extra: { model: record.class.name, id: record.id })
   end
 
   def global_archive_user

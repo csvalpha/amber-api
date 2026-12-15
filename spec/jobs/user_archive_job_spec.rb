@@ -78,9 +78,10 @@ RSpec.describe UserArchiveJob do
       it { expect { job }.to change { User.exists?(user.id) }.from(true).to(false) }
 
       it do
-        allow(Rails.logger).to receive(:warn)
+        allow(Sentry).to receive(:capture_exception)
         job
-        expect(Rails.logger).to have_received(:warn).with(/invalid Article record \(ID: #{article.id}\)/)
+        expect(Sentry).to have_received(:capture_exception)
+          .with(an_instance_of(ActiveRecord::RecordInvalid), extra: { model: 'Article', id: article.id })
       end
     end
 
@@ -90,14 +91,14 @@ RSpec.describe UserArchiveJob do
       before do
         archive_user
         create(:response, form: activity.form)
-        allow(Rails.logger).to receive(:warn)
+        allow(Sentry).to receive(:capture_exception)
       end
 
       it { expect { job }.to change { activity.reload.author_id }.from(user.id).to(0) }
 
       it do
         job
-        expect(Rails.logger).not_to have_received(:warn)
+        expect(Sentry).not_to have_received(:capture_exception)
       end
     end
 
