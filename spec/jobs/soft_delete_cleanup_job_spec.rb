@@ -97,5 +97,33 @@ RSpec.describe SoftDeleteCleanupJob do
         expect(HealthCheckJob).to have_received(:perform_now).with(:soft_delete_cleanup)
       end
     end
+
+    [ActiveRecord::StaleObjectError, ActiveRecord::RecordNotFound].each do |error_class|
+      context "when a record was already changed or removed earlier in the run (#{error_class})" do
+        let(:other_old_record) { create(:activity, deleted_at: 3.years.ago) }
+
+        before do
+          other_old_record
+          allow(Sentry).to receive(:capture_exception)
+          allow_any_instance_of(Activity).to receive(:really_destroy!).and_wrap_original do |method, *args| # rubocop:disable RSpec/AnyInstance
+            raise error_class if method.receiver.id == old_record.id
+
+            method.call(*args)
+          end
+        end
+
+        it { expect { job }.not_to raise_error }
+
+        it do
+          job
+          expect(Activity.with_deleted.exists?(other_old_record.id)).to be false
+        end
+
+        it do
+          job
+          expect(Sentry).not_to have_received(:capture_exception)
+        end
+      end
+    end
   end
 end
