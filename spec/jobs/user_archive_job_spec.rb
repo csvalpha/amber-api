@@ -73,7 +73,15 @@ RSpec.describe UserArchiveJob do
         article.update_columns(title: '') # rubocop:disable Rails/SkipsModelValidations
       end
 
-      it { expect { job }.to raise_error(ActiveRecord::RecordInvalid) }
+      it { expect { job }.not_to raise_error }
+      it { expect { job }.to change { article.reload.author_id }.from(user.id).to(0) }
+      it { expect { job }.to change { User.exists?(user.id) }.from(true).to(false) }
+
+      it do
+        allow(Rails.logger).to receive(:warn)
+        job
+        expect(Rails.logger).to have_received(:warn).with(/invalid Article record \(ID: #{article.id}\)/)
+      end
     end
 
     describe 'other entities are destroyed' do
