@@ -1,5 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["github>csvalpha/.github"],
-  "dependencyDashboard": true
+  "dependencyDashboard": true,
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "packageRules": [
+    {
+      "description": "jsonapi-resources 0.x minor bumps are breaking; keep them out of the grouped bundler PR",
+      "matchPackageNames": ["jsonapi-resources"],
+      "groupName": "jsonapi-resources",
+      "groupSlug": "jsonapi-resources"
+    }
+  ]
 }
