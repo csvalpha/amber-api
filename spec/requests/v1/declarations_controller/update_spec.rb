@@ -37,6 +37,31 @@ describe V1::DeclarationsController do
 
         it { expect { request }.not_to(change { record.reload.include_in_next_collection }) }
       end
+
+      context 'when changing the committee' do
+        let(:group) { create(:group, declarations_allowed: true) }
+        let(:record) { create(:declaration, group: create(:group, declarations_allowed: true)) }
+        let(:request) do
+          put(record_url, data: { id: record.id, type: 'declarations', attributes:,
+                                  relationships: { group: { data: { id: group.id, type: 'groups' } } } })
+        end
+
+        it_behaves_like '200 OK'
+
+        it { expect { request }.to(change { record.reload.group }.to(group)) }
+      end
+
+      context 'when removing the committee' do
+        let(:record) { create(:declaration, group: create(:group, declarations_allowed: true)) }
+        let(:request) do
+          put(record_url, data: { id: record.id, type: 'declarations', attributes:,
+                                  relationships: { group: { data: nil } } })
+        end
+
+        it_behaves_like '200 OK'
+
+        it { expect { request }.to(change { record.reload.group }.to(nil)) }
+      end
     end
 
     context 'when with permission' do
