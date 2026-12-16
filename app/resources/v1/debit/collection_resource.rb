@@ -46,6 +46,11 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
     end
   end
 
+  # The UI sends null when the treasurer leaves the cap empty, which would override the column default
+  def max_user_amount=(value)
+    @model.max_user_amount = value.presence || CollectionCap::MAX_USER_AMOUNT
+  end
+
   def self.creatable_fields(_context)
     %i[name date import_file max_user_amount]
   end

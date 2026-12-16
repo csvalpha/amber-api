@@ -177,9 +177,14 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     { activation_token: SecureRandom.urlsafe_base64, activation_token_valid_till: 1.day.from_now }
   end
 
+  # What was above the cap of a previous collection and is not collected yet (see Debit::Transaction)
+  def outstanding_amount
+    -Debit::Transaction.carry_over_outstanding.where(user: self).sum(:amount)
+  end
+
   def self.valid_csv_attributes
     column_names.map(&:to_sym) + %i[full_name avatar_url ifes_data_sharing_preference
-                                    info_in_almanak allow_sofia_sharing setup_complete]
+                                    info_in_almanak allow_sofia_sharing setup_complete outstanding_amount]
   end
 
   def to_ical # rubocop:disable Metrics/AbcSize

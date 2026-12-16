@@ -21,6 +21,12 @@ module Debit
     scope :transactions_for, ->(user) { where(user:) }
     # Carried out of a collection, but not yet into a next one (a deleted next collection frees them again)
     scope :awaiting_carry_over, -> { carried_over.where.missing(:carried_over_to) }
+    # Carried out of a collection and not collected yet: awaiting a next collection, or in one still open
+    scope :carry_over_outstanding, lambda {
+      collected = joins(:collection).where.not(carried_over_from_id: nil)
+                                    .where.not(debit_collections: { finalized_at: nil })
+      carried_over.where.not(id: collected.select(:carried_over_from_id))
+    }
 
     private
 

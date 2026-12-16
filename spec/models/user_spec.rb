@@ -486,6 +486,29 @@ RSpec.describe User do
     end
   end
 
+  describe '#outstanding_amount' do
+    let(:user) { create(:user) }
+    let(:previous) { create(:collection) }
+
+    before do
+      create(:transaction, collection: previous, user:, amount: 250)
+      create(:transaction, collection: previous, user:, amount: -50, carried_over: true)
+      create(:transaction, collection: previous, amount: -20, carried_over: true)
+      previous.update!(finalized_at: Time.zone.now)
+    end
+
+    it { expect(user.outstanding_amount).to eq(50) }
+    it { expect(create(:user).outstanding_amount).to eq(0) }
+
+    context 'when the next collection is finalized' do
+      before { create(:collection).update!(finalized_at: Time.zone.now) }
+
+      it { expect(user.outstanding_amount).to eq(0) }
+    end
+
+    it { expect(described_class.to_csv(%i[id outstanding_amount])).to include("#{user.id},50.0") }
+  end
+
   describe '#full_name' do
     describe 'with blank last name prefix' do
       subject(:user) do
