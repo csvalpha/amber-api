@@ -1,7 +1,8 @@
 class Declaration < ApplicationRecord
   STATUSES = %w[pending approved partially_paid paid rejected].freeze
   # Fields that end up on the PDF; changing one of them on an approved declaration regenerates the PDF
-  CONTENT_FIELDS = %w[amount description purchase_date receipt missing_receipt_reason].freeze
+  CONTENT_FIELDS = %w[amount description purchase_date receipt missing_receipt_reason group_id remarks
+                      paid_by_alpha_at].freeze
   LOCKED_STATUSES = %w[partially_paid paid rejected].freeze
 
   has_paper_trail
@@ -10,21 +11,31 @@ class Declaration < ApplicationRecord
   belongs_to :user
   belongs_to :approved_by, class_name: 'User', optional: true
   belongs_to :manually_paid_by, class_name: 'User', optional: true
+  # The committee the costs are for, only groups that allow declarations (see Group)
+  belongs_to :group, optional: true
   has_many :transactions, class_name: 'Debit::Transaction', dependent: :restrict_with_error
 
   enum :status, STATUSES.index_with(&:itself), validate: true
+
+  # Paid with Alpha's money or card: approving it settles it, there is nothing to pay back
+  timestamp_flag :paid_by_alpha
 
   validates :amount, presence: true, numericality: { greater_than: 0 }
   validates :description, presence: true, length: { maximum: 255 }
   validates :purchase_date, presence: true
   validates_date :purchase_date, on_or_before: :today, allow_nil: true
   validates :missing_receipt_reason, length: { maximum: 1000 }
+  validates :remarks, length: { maximum: 1000 }
   validates :rejection_reason, presence: true, if: :rejected?
   validate :receipt_or_missing_receipt_reason
   validate :amount_not_below_paid_amount, if: :persisted?
   validate :locked_fields_unchanged, on: :update
+  validate :group_allows_declarations, if: :group_id_changed?
+  validate :paid_by_alpha_unchanged_once_handled, on: :update
 
   scope :settleable, -> { where(status: %w[approved partially_paid], include_in_next_collection: true) }
+  # The fiscal year runs from 1 August to 31 July, e.g. 2025 is 2025/2026
+  scope :in_fiscal_year, ->(year) { where(purchase_date: Date.new(year, 8, 1)..Date.new(year + 1, 7, 31)) }
 
   after_commit :enqueue_pdf_upload, on: %i[create update], if: :pdf_outdated?
 
@@ -38,16 +49,20 @@ class Declaration < ApplicationRecord
   end
 
   def open_amount
-    amount - paid_amount
+    paid_by_alpha? ? 0 : amount - paid_amount
   end
 
+  # A declaration paid by Alpha is settled right away, so it needs no mandate to pay back on
   def approve!(approver)
+    approval = { approved_by: approver, approved_at: Time.zone.now }
+    return update(approval.merge(status: :paid, include_in_next_collection: false)) if paid_by_alpha?
+
     unless user.mandates.active.exists?
       errors.add(:user, 'heeft geen actief incassomandaat')
       return false
     end
 
-    update(status: :approved, approved_by: approver, approved_at: Time.zone.now, include_in_next_collection: true)
+    update(approval.merge(status: :approved, include_in_next_collection: true))
   end
 
   def reject!(reason)
@@ -83,8 +98,22 @@ class Declaration < ApplicationRecord
     errors.add(:base, 'Deze declaratie is al afgehandeld en kan niet meer inhoudelijk worden aangepast')
   end
 
+  # On approval (also when paid by Alpha, which is paid right away) and on content changes while approved
   def pdf_outdated?
-    approved? && (saved_change_to_status? || saved_changes.keys.intersect?(CONTENT_FIELDS))
+    saved_change_to_approved_at? || (approved? && saved_changes.keys.intersect?(CONTENT_FIELDS))
+  end
+
+  def group_allows_declarations
+    return if group.nil? || group.declarations_allowed?
+
+    errors.add(:group, 'kan niet gekozen worden voor declaraties')
+  end
+
+  # Approving depends on it, so it can only change while the declaration is pending
+  def paid_by_alpha_unchanged_once_handled
+    return unless paid_by_alpha_at_changed? && !status_in_database.in?(%w[pending])
+
+    errors.add(:paid_by_alpha, 'kan niet meer aangepast worden')
   end
 
   def enqueue_pdf_upload

@@ -1,22 +1,27 @@
 require 'open3'
 
-# Renders the first page of a PDF to a JPG with ghostscript. ImageMagick is not used,
+# Renders the pages of a PDF to JPGs with ghostscript. ImageMagick is not used,
 # since its default security policy often blocks PDF input.
 #
-# The page is always fitted on A4 at 150 dpi, which bounds the rendered size (~1240x1754 px)
-# whatever page size the PDF declares, and ghostscript is killed when it exceeds the deadline.
+# Each page is fitted on A4 at 150 dpi, which bounds the rendered size (~1240x1754 px)
+# whatever page size the PDF declares. At most MAX_PAGES pages are rendered and ghostscript
+# is killed when it exceeds the deadline.
 class PdfRasterizer
   TIMEOUT = 20 # seconds
+  MAX_PAGES = 10
 
   class Error < StandardError; end
 
-  def self.first_page(pdf_path)
-    tempfile = Tempfile.new(%w[receipt .jpg])
-    command = ['gs', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dQUIET', '-sDEVICE=jpeg', '-dFirstPage=1', '-dLastPage=1',
-               '-r150', '-sPAPERSIZE=a4', '-dFIXEDMEDIA', '-dPDFFitPage', "-sOutputFile=#{tempfile.path}", pdf_path]
-    raise Error, 'Could not rasterize PDF receipt' unless run_with_deadline(command)
+  # Yields the paths of the rendered pages in order; they are removed after the block
+  def self.pages(pdf_path)
+    Dir.mktmpdir('receipt') do |dir|
+      command = ['gs', '-dSAFER', '-dBATCH', '-dNOPAUSE', '-dQUIET', '-sDEVICE=jpeg', '-dFirstPage=1',
+                 "-dLastPage=#{MAX_PAGES}", '-r150', '-sPAPERSIZE=a4', '-dFIXEDMEDIA', '-dPDFFitPage',
+                 "-sOutputFile=#{File.join(dir, 'page-%03d.jpg')}", pdf_path]
+      raise Error, 'Could not rasterize PDF receipt' unless run_with_deadline(command)
 
-    tempfile
+      yield Dir.glob(File.join(dir, 'page-*.jpg'))
+    end
   end
 
   def self.run_with_deadline(command)

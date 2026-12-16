@@ -39,6 +39,24 @@ describe V1::DeclarationsController do
 
       it_behaves_like 'a filterable model for', %i[user]
 
+      context 'when filtering on fiscal year' do
+        let(:in_year) { create(:declaration, purchase_date: Date.new(2025, 9, 1)) }
+        let(:request) { get("#{record_url}?filter[fiscal_year]=2025") }
+
+        before do
+          in_year
+          create(:declaration, purchase_date: Date.new(2025, 7, 1))
+        end
+
+        it { expect(json_object_ids).to contain_exactly(in_year.id) }
+
+        context 'when the year is not a number' do
+          let(:request) { get("#{record_url}?filter[fiscal_year]=abc") }
+
+          it { expect(json_object_ids).to be_empty }
+        end
+      end
+
       context 'when filtering on status' do
         let(:approved) { create(:declaration, :approved) }
         let(:request) { get("#{record_url}?filter[status]=approved") }

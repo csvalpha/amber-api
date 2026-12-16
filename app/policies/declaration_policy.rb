@@ -49,6 +49,18 @@ class DeclarationPolicy < ApplicationPolicy
     treasurer?(:update) && record.settleable?
   end
 
+  def create_with_group?(_group)
+    true
+  end
+
+  def replace_group?(_group)
+    true
+  end
+
+  def remove_group?
+    true
+  end
+
   def receipt?
     show?
   end

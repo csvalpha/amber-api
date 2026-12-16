@@ -61,6 +61,24 @@ RSpec.describe Declaration do
       it { expect(declaration).not_to be_valid }
     end
 
+    context 'when the remarks are too long' do
+      subject(:declaration) { build(:declaration, remarks: 'a' * 1001) }
+
+      it { expect(declaration).not_to be_valid }
+    end
+
+    context 'when with a group that allows declarations' do
+      subject(:declaration) { build(:declaration, group: create(:group, declarations_allowed: true)) }
+
+      it { expect(declaration).to be_valid }
+    end
+
+    context 'when with a group that does not allow declarations' do
+      subject(:declaration) { build(:declaration, group: create(:group, declarations_allowed: false)) }
+
+      it { expect(declaration).not_to be_valid }
+    end
+
     context 'when with an unknown status' do
       subject(:declaration) { build(:declaration, status: 'unknown') }
 
@@ -99,6 +117,41 @@ RSpec.describe Declaration do
     end
 
     it { expect(described_class.settleable).to contain_exactly(approved, partially_paid) }
+  end
+
+  describe '.in_fiscal_year' do
+    let!(:first_day) { create(:declaration, purchase_date: Date.new(2025, 8, 1)) }
+    let!(:last_day) { create(:declaration, purchase_date: Date.new(2026, 7, 31)) }
+
+    before do
+      create(:declaration, purchase_date: Date.new(2025, 7, 31))
+      create(:declaration, purchase_date: Date.new(2026, 8, 1))
+    end
+
+    it { expect(described_class.in_fiscal_year(2025)).to contain_exactly(first_day, last_day) }
+  end
+
+  describe 'paid by Alpha' do
+    let(:declaration) { create(:declaration, amount: 25, paid_by_alpha: true) }
+
+    it { expect(declaration.open_amount).to eq 0 }
+
+    context 'when approved' do
+      before { declaration.approve!(create(:user)) }
+
+      it 'is settled without a mandate' do
+        expect(declaration).to be_paid
+      end
+
+      it { expect(declaration.approved_at).to be_present }
+      it { expect(declaration.include_in_next_collection).to be false }
+      it { expect(described_class.settleable).not_to include(declaration) }
+      it { expect(declaration.update(paid_by_alpha: false)).to be false }
+    end
+
+    context 'when still pending' do
+      it { expect(declaration.update(paid_by_alpha: false)).to be true }
+    end
   end
 
   describe '#approve!' do
@@ -162,5 +215,11 @@ RSpec.describe Declaration do
     it { expect { create(:declaration) }.not_to have_enqueued_job(DeclarationPdfJob) }
     it { expect { declaration.update!(amount: 12) }.to have_enqueued_job(DeclarationPdfJob) }
     it { expect { declaration.update!(include_in_next_collection: false) }.not_to have_enqueued_job(DeclarationPdfJob) }
+    it { expect { declaration.update!(remarks: 'Voor de borrel') }.to have_enqueued_job(DeclarationPdfJob) }
+
+    it 'uploads the pdf when a declaration paid by Alpha is approved' do
+      paid_by_alpha = create(:declaration, paid_by_alpha: true)
+      expect { paid_by_alpha.approve!(create(:user)) }.to have_enqueued_job(DeclarationPdfJob)
+    end
   end
 end

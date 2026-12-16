@@ -2,16 +2,22 @@ class V1::DeclarationResource < V1::ApplicationResource
   attributes :amount, :description, :purchase_date, :receipt, :missing_receipt_reason,
              :status, :rejection_reason, :include_in_next_collection, :approved_at,
              :paid_amount, :open_amount, :has_receipt, :pdf_uploaded_at, :pdf_filename,
-             :manually_paid_amount, :manually_paid_at
+             :manually_paid_amount, :manually_paid_at, :remarks, :paid_by_alpha
 
   has_one :user, always_include_linkage_data: true
   has_one :approved_by, class_name: 'User', always_include_linkage_data: true
   has_one :manually_paid_by, class_name: 'User', always_include_linkage_data: true
+  has_one :group, always_include_linkage_data: true
   has_many :transactions, class_name: 'Debit::Transaction'
 
   filter :status
   filter :user
   filter :include_in_next_collection
+  # e.g. filter[fiscal_year]=2025 for 1 August 2025 up to and including 31 July 2026
+  filter :fiscal_year, apply: lambda { |records, value, _options|
+    year = Integer(value.first, exception: false)
+    year ? records.in_fiscal_year(year) : records.none
+  }
 
   # The receipt is private, it is served by DeclarationsController#receipt after authorization
   def fetchable_fields
@@ -32,7 +38,7 @@ class V1::DeclarationResource < V1::ApplicationResource
   end
 
   def self.creatable_fields(_context)
-    %i[amount description purchase_date receipt missing_receipt_reason]
+    %i[amount description purchase_date receipt missing_receipt_reason group remarks paid_by_alpha]
   end
 
   def self.updatable_fields(context)

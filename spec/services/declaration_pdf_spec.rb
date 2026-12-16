@@ -53,6 +53,36 @@ RSpec.describe DeclarationPdf do
       it { expect(PDF::Inspector::XObject.analyze(pdf.render).page_xobjects.first).not_to be_empty }
     end
 
+    context 'when with a committee, remarks and paid by Alpha' do
+      let(:group) { create(:group, name: 'Barcie', declarations_allowed: true) }
+      let(:declaration) do
+        create(:declaration, :approved, group:, remarks: 'Voor de borrel', paid_by_alpha: true)
+      end
+
+      it { expect(text).to include('Commissie', 'Barcie', 'Voor de borrel', 'Alpha (niets terug te betalen)') }
+    end
+
+    context 'when without the optional details' do
+      it { expect(text).not_to include('Commissie', 'Opmerkingen', 'Betaald door') }
+    end
+
+    context 'when with a multi-page pdf receipt' do
+      let(:declaration) { create(:declaration, :approved, :with_pdf_receipt) }
+
+      let(:receipt_path) { Rails.root.join('spec', 'support', 'files', 'receipt_three_pages.pdf') }
+
+      before do
+        stub_const('PdfRasterizer::MAX_PAGES', 2)
+        declaration.update!(receipt: Rack::Test::UploadedFile.new(receipt_path, 'application/pdf'))
+      end
+
+      it 'renders each page up to the maximum' do
+        expect(page_count).to eq 2
+      end
+
+      it { expect(PDF::Inspector::XObject.analyze(pdf.render).page_xobjects.map(&:size)).to eq [1, 1] }
+    end
+
     context 'when the reason for the missing receipt has the maximum length' do
       let(:reason) { "#{Array.new(42) { |i| "Regel #{i} van de uitleg" }.join("\n")}\nEINDE".first(1000) }
       let(:declaration) { create(:declaration, :approved, missing_receipt_reason: reason) }
@@ -65,7 +95,7 @@ RSpec.describe DeclarationPdf do
     context 'when the pdf receipt can not be rasterized' do
       let(:declaration) { create(:declaration, :approved, :with_pdf_receipt) }
 
-      before { allow(PdfRasterizer).to receive(:first_page).and_raise(PdfRasterizer::Error) }
+      before { allow(PdfRasterizer).to receive(:pages).and_raise(PdfRasterizer::Error) }
 
       it { expect(text).to include 'Bon kon niet worden weergegeven' }
       it { expect(page_count).to eq 1 }
