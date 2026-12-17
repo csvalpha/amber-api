@@ -11,6 +11,7 @@ class Declaration < ApplicationRecord
   belongs_to :user
   belongs_to :approved_by, class_name: 'User', optional: true
   belongs_to :manually_paid_by, class_name: 'User', optional: true
+  belongs_to :booked_by, class_name: 'User', optional: true
   # The committee the costs are for, only groups that allow declarations (see Group)
   belongs_to :group, optional: true
   has_many :transactions, class_name: 'Debit::Transaction', dependent: :restrict_with_error
@@ -27,6 +28,7 @@ class Declaration < ApplicationRecord
   validates_date :purchase_date, on_or_before: :today, allow_nil: true
   validates :missing_receipt_reason, length: { maximum: 1000 }
   validates :remarks, length: { maximum: 1000 }
+  validates :booking_number, length: { maximum: 50 }
   validates :rejection_reason, presence: true, if: :rejected?
   validate :receipt_or_missing_receipt_reason
   validate :amount_not_below_paid_amount, if: :persisted?
@@ -76,6 +78,21 @@ class Declaration < ApplicationRecord
   end
 
   # Pays the open amount outside of a collection, so it is no longer settled on one
+  # Booked in the accounts by the treasurer (geboekt), independent of the payment status.
+  # Booking again replaces the number, e.g. to correct a typo.
+  def book!(booking_number, booker)
+    if booking_number.blank?
+      errors.add(:booking_number, 'moet ingevuld zijn')
+      return false
+    end
+
+    update(booking_number: booking_number.strip, booked_at: Time.zone.now, booked_by: booker)
+  end
+
+  def booked?
+    booked_at.present?
+  end
+
   def mark_manually_paid!(payer)
     update(status: :paid, manually_paid_amount: manually_paid_amount + open_amount,
            manually_paid_by: payer, manually_paid_at: Time.zone.now, include_in_next_collection: false)

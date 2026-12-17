@@ -137,6 +137,23 @@ RSpec.describe Declaration do
     it { expect(described_class.in_fiscal_year(2025)).to contain_exactly(first_day, last_day) }
   end
 
+  describe '#book!' do
+    let(:declaration) { create(:declaration, :approved) }
+    let(:treasurer) { create(:user) }
+
+    it { expect(declaration.book!(' 2026-0142 ', treasurer)).to be true }
+
+    it { expect { declaration.book!('2026-0142', treasurer) }.not_to(change(declaration, :status)) }
+
+    it 'stores the booking' do
+      declaration.book!('2026-0142', treasurer)
+      expect(declaration).to have_attributes(booking_number: '2026-0142', booked_by: treasurer, booked?: true)
+    end
+
+    it { expect(declaration.book!('', treasurer)).to be false }
+    it { expect(declaration.book!('x' * 51, treasurer)).to be false }
+  end
+
   describe '#fiscal_year' do
     it { expect(build(:declaration, purchase_date: Date.new(2025, 8, 1)).fiscal_year).to eq 2025 }
     it { expect(build(:declaration, purchase_date: Date.new(2026, 7, 31)).fiscal_year).to eq 2025 }

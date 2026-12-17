@@ -21,6 +21,7 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :mark_manually_paid
+        post :book
         get :receipt
         get :pdf
       end

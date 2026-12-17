@@ -40,6 +40,14 @@ RSpec.describe V1::DeclarationResource, type: :resource do
         .to include(:paid_amount, :open_amount, :has_receipt, :status, :manually_paid_amount, :manually_paid_at,
                     :remarks, :paid_by_alpha, :group)
     end
+
+    it { expect(resource.fetchable_fields).not_to include(:booking_number, :booked_at, :booked_by) }
+
+    context 'when with read permission' do
+      let(:user) { create(:user, user_permission_list: ['declaration.read']) }
+
+      it { expect(resource.fetchable_fields).to include(:booking_number, :booked_at, :booked_by) }
+    end
   end
 
   describe '#searchable_fields' do

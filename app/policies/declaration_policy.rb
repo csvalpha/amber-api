@@ -45,6 +45,11 @@ class DeclarationPolicy < ApplicationPolicy
     approve?
   end
 
+  # Once approved, also when (partially) paid: booking is independent of the payment
+  def book?
+    treasurer?(:update) && record.approved_at.present? && !record.rejected?
+  end
+
   def mark_manually_paid?
     treasurer?(:update) && record.settleable?
   end

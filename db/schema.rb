@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_15_130000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_17_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -176,7 +176,11 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_130000) do
     t.integer "group_id"
     t.text "remarks"
     t.datetime "paid_by_alpha_at"
+    t.string "booking_number"
+    t.datetime "booked_at"
+    t.bigint "booked_by_id"
     t.index ["approved_by_id"], name: "index_declarations_on_approved_by_id"
+    t.index ["booked_by_id"], name: "index_declarations_on_booked_by_id"
     t.index ["group_id"], name: "index_declarations_on_group_id"
     t.index ["manually_paid_by_id"], name: "index_declarations_on_manually_paid_by_id"
     t.index ["status"], name: "index_declarations_on_status"
@@ -624,6 +628,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_15_130000) do
   add_foreign_key "declarations", "groups"
   add_foreign_key "declarations", "users"
   add_foreign_key "declarations", "users", column: "approved_by_id", on_delete: :nullify
+  add_foreign_key "declarations", "users", column: "booked_by_id", on_delete: :nullify
   add_foreign_key "declarations", "users", column: "manually_paid_by_id", on_delete: :nullify
   add_foreign_key "form_responses", "users"
   add_foreign_key "forum_posts", "users", column: "author_id"

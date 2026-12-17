@@ -27,6 +27,15 @@ RSpec.describe DeclarationPolicy, type: :policy do
     end
   end
 
+  describe '#book?' do
+    let(:treasurer) { create(:user, user_permission_list: ['declaration.update']) }
+
+    it { expect(described_class.new(treasurer, create(:declaration, :approved)).book?).to be true }
+    it { expect(described_class.new(treasurer, create(:declaration, :approved, status: :paid)).book?).to be true }
+    it { expect(described_class.new(treasurer, create(:declaration)).book?).to be false }
+    it { expect(described_class.new(owner, create(:declaration, :approved, user: owner)).book?).to be false }
+  end
+
   describe '#create_with_user?' do
     it { expect(described_class.new(owner, Declaration).create_with_user?(create(:user))).to be false }
 

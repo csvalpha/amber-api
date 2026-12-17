@@ -24,6 +24,23 @@ describe V1::DeclarationsController do
       it { expect(json_object_ids).to contain_exactly(records.first.id) }
       it { expect(json['data'].first['attributes']).not_to have_key('receipt') }
       it { expect(json['data'].first['attributes']).to include('paid_amount', 'open_amount', 'has_receipt') }
+      it { expect(json['data'].first['attributes']).not_to have_key('booking_number') }
+
+      context 'when filtering on booked' do
+        let(:request) { get("#{record_url}?filter[booked]=true") }
+
+        before { records.first.update!(booking_number: '1', booked_at: Time.zone.now) }
+
+        it 'does not filter, members do not see the booking' do
+          expect(json_object_ids).to contain_exactly(records.first.id)
+        end
+
+        context 'when not booked' do
+          let(:request) { get("#{record_url}?filter[booked]=false") }
+
+          it { expect(json_object_ids).to contain_exactly(records.first.id) }
+        end
+      end
     end
 
     context 'when with permission' do
@@ -64,6 +81,22 @@ describe V1::DeclarationsController do
         before { approved }
 
         it { expect(json_object_ids).to contain_exactly(approved.id) }
+      end
+
+      context 'when filtering on booked' do
+        let(:booked) { create(:declaration, :approved, booking_number: '2026-0142', booked_at: Time.zone.now) }
+        let(:request) { get("#{record_url}?filter[booked]=true") }
+
+        before { booked }
+
+        it { expect(json_object_ids).to contain_exactly(booked.id) }
+        it { expect(json['data'].first['attributes']).to include('booking_number' => '2026-0142') }
+
+        context 'when not booked' do
+          let(:request) { get("#{record_url}?filter[booked]=false") }
+
+          it { expect(json_object_ids).to match_array(records.map(&:id)) }
+        end
       end
     end
   end

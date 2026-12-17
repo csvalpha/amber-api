@@ -2,26 +2,41 @@ class V1::DeclarationResource < V1::ApplicationResource
   attributes :amount, :description, :purchase_date, :receipt, :missing_receipt_reason,
              :status, :rejection_reason, :include_in_next_collection, :approved_at,
              :paid_amount, :open_amount, :has_receipt, :pdf_uploaded_at, :pdf_filename,
-             :manually_paid_amount, :manually_paid_at, :remarks, :paid_by_alpha
+             :manually_paid_amount, :manually_paid_at, :remarks, :paid_by_alpha,
+             :booking_number, :booked_at
 
   has_one :user, always_include_linkage_data: true
   has_one :approved_by, class_name: 'User', always_include_linkage_data: true
   has_one :manually_paid_by, class_name: 'User', always_include_linkage_data: true
+  has_one :booked_by, class_name: 'User', always_include_linkage_data: true
   has_one :group, always_include_linkage_data: true
   has_many :transactions, class_name: 'Debit::Transaction'
 
   filter :status
   filter :user
   filter :include_in_next_collection
+  # e.g. filter[booked]=false for the declarations the treasurer still has to book
+  # Members do not see the booking, so for them the filter changes nothing
+  filter :booked, apply: lambda { |records, value, options|
+    next records unless options[:context][:user]&.permission?(:read, Declaration)
+
+    booked = ActiveModel::Type::Boolean.new.cast(value.first)
+    booked ? records.where.not(booked_at: nil) : records.where(booked_at: nil)
+  }
   # e.g. filter[fiscal_year]=2025 for 1 August 2025 up to and including 31 July 2026
   filter :fiscal_year, apply: lambda { |records, value, _options|
     year = Integer(value.first, exception: false)
     year ? records.in_fiscal_year(year) : records.none
   }
 
-  # The receipt is private, it is served by DeclarationsController#receipt after authorization
+  BOOKING_FIELDS = %i[booking_number booked_at booked_by].freeze
+
+  # The receipt is private, it is served by DeclarationsController#receipt after authorization.
+  # The booking is for the treasurer's administration, members do not see it.
   def fetchable_fields
-    super - [:receipt]
+    fields = super - [:receipt]
+    fields -= BOOKING_FIELDS unless current_user&.permission?(:read, Declaration)
+    fields
   end
 
   delegate :paid_amount, to: :@model
