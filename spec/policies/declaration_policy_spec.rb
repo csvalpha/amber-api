@@ -26,4 +26,13 @@ RSpec.describe DeclarationPolicy, type: :policy do
       it { expect(resolved).to be_empty }
     end
   end
+
+  describe '#create_with_user?' do
+    it { expect(described_class.new(owner, Declaration).create_with_user?(create(:user))).to be false }
+
+    it do
+      treasurer = create(:user, user_permission_list: ['declaration.update'])
+      expect(described_class.new(treasurer, Declaration).create_with_user?(create(:user))).to be true
+    end
+  end
 end

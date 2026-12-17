@@ -34,6 +34,7 @@ module V1::Debit
       sepa_files = @model.to_sepa
       return render json: error_response, status: :unprocessable_entity if sepa_files.blank?
 
+      schedule_outstanding_credits_export
       send_compressed_sepa_files(sepa_files)
     end
 
@@ -50,6 +51,11 @@ module V1::Debit
       return 'moet een positief getal zijn' unless files&.positive?
 
       "past met geen enkel plafond in #{files} bestanden"
+    end
+
+    # A while after the download, so the export is made once the treasurer is done with the collection
+    def schedule_outstanding_credits_export
+      OutstandingCreditsExportJob.set(wait: 5.minutes).perform_later(@model)
     end
 
     def send_compressed_sepa_files(sepa_files)

@@ -42,7 +42,7 @@ class Declaration < ApplicationRecord
 
   # The fiscal year of the purchase, like in_fiscal_year: a purchase in July 2027 is in 2026 (2026/2027)
   def fiscal_year
-    purchase_date.month >= 8 ? purchase_date.year : purchase_date.year - 1
+    FiscalYear.of(purchase_date)
   end
 
   # Settled on collections plus what the treasurer paid out by hand (e.g. a bank transfer)

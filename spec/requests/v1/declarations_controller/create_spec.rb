@@ -81,6 +81,27 @@ describe V1::DeclarationsController do
 
         it { expect(request && Declaration.last).to be_pending }
       end
+
+      context 'when declaring for another member' do
+        let(:member) { create(:user) }
+        let(:request) do
+          post(record_url, data: { type: 'declarations', attributes:,
+                                   relationships: { user: { data: { id: member.id, type: 'users' } } } })
+        end
+
+        it 'ignores the member for a member without permission' do
+          request
+          expect(Declaration.last.user).to eq user
+        end
+
+        context 'when the treasurer' do
+          let(:user) { create(:user, user_permission_list: ['declaration.update']) }
+
+          it_behaves_like '201 Created'
+
+          it { expect(request && Declaration.last.user).to eq member }
+        end
+      end
     end
   end
 end

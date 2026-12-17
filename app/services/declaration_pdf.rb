@@ -20,11 +20,10 @@ class DeclarationPdf # rubocop:disable Metrics/ClassLength -- the whole layout o
     "#{submitted_on.iso8601}_#{first_name}_#{last_name}_#{@declaration.id}_declaratie.pdf"
   end
 
-  # The fiscal year of the purchase, e.g. 2026-2027 (a slash would make a subfolder on Nextcloud).
+  # The fiscal year of the purchase, e.g. 2026-2027.
   # A changed purchase date uploads the PDF again, and DeclarationPdfJob then removes the old file.
   def folder
-    year = @declaration.fiscal_year
-    "#{year}-#{year + 1}"
+    FiscalYear.folder(@declaration.purchase_date)
   end
 
   def render

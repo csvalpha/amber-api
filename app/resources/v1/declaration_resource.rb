@@ -37,14 +37,25 @@ class V1::DeclarationResource < V1::ApplicationResource
     DeclarationPdf.new(@model).filename if @model.approved_at.present?
   end
 
-  def self.creatable_fields(_context)
-    %i[amount description purchase_date receipt missing_receipt_reason group remarks paid_by_alpha]
+  CONTENT_FIELDS = %i[amount description purchase_date receipt missing_receipt_reason group remarks
+                      paid_by_alpha].freeze
+
+  # The treasurer can declare for another member, e.g. for someone who can not log in
+  def self.creatable_fields(context)
+    fields = CONTENT_FIELDS
+    fields += %i[user] if treasurer?(context)
+    fields
   end
 
+  # The member of a declaration never changes
   def self.updatable_fields(context)
-    fields = creatable_fields(context)
-    fields += %i[include_in_next_collection] if context[:user]&.permission?(:update, Declaration)
+    fields = CONTENT_FIELDS
+    fields += %i[include_in_next_collection] if treasurer?(context)
     fields
+  end
+
+  def self.treasurer?(context)
+    context[:user]&.permission?(:update, Declaration) || false
   end
 
   def self.searchable_fields
@@ -52,7 +63,7 @@ class V1::DeclarationResource < V1::ApplicationResource
   end
 
   before_create do
-    @model.user_id = current_user.id
+    @model.user_id ||= current_user.id
   end
 
   after_remove do

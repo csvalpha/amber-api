@@ -58,6 +58,13 @@ describe V1::Debit::CollectionsController do
 
           it { expect { request }.not_to(change { record.transactions.count }) }
           it { expect { request }.not_to(change { record.reload.updated_at }) }
+
+          it 'exports the outstanding credits to Nextcloud five minutes later' do
+            Timecop.freeze do
+              request
+              expect(OutstandingCreditsExportJob).to have_been_enqueued.with(record).at(5.minutes.from_now)
+            end
+          end
         end
       end
     end

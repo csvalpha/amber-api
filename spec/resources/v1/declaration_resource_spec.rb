@@ -9,6 +9,12 @@ RSpec.describe V1::DeclarationResource, type: :resource do
 
   describe '#creatable_fields' do
     it { expect(described_class.creatable_fields(context)).to match_array(content_fields) }
+
+    context 'when with update permission' do
+      let(:user) { create(:user, user_permission_list: ['declaration.update']) }
+
+      it { expect(described_class.creatable_fields(context)).to match_array(content_fields + %i[user]) }
+    end
   end
 
   describe '#updatable_fields' do
