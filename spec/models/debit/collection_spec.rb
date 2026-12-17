@@ -315,6 +315,37 @@ RSpec.describe Debit::Collection do
       end
     end
 
+    context 'when the declaration is negative' do
+      let!(:declaration) { create(:declaration, :approved, user:, amount: -30) }
+
+      it { expect(collection.pending_declaration_credits).to eq [{ declaration:, amount: -30 }] }
+
+      it 'charges it even when the user has nothing else on the collection' do
+        create(:transaction, collection:, amount: 10, user: create(:mandate).user)
+        collection.finalize!
+        expect(collection.transactions.where(user:).sole).to have_attributes(amount: 30, declaration:)
+      end
+
+      it 'marks it paid' do
+        collection.finalize!
+        expect(declaration.reload).to be_paid
+      end
+
+      context 'when the user also has a positive declaration' do
+        let!(:refund) { create(:declaration, :approved, user:, amount: 20) }
+
+        it 'credits the positive one against the charge' do
+          expect(collection.pending_declaration_credits).to eq [{ declaration:, amount: -30 },
+                                                                { declaration: refund, amount: 20 }]
+        end
+
+        it 'collects the difference' do
+          collection.finalize!
+          expect(collection.transactions.where(user:).sum(:amount)).to eq 10
+        end
+      end
+    end
+
     context 'when already finalized' do
       let(:collection) { create(:collection, finalized_at: Time.zone.now) }
 

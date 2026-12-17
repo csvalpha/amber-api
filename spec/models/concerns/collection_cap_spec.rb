@@ -121,6 +121,22 @@ RSpec.describe CollectionCap do
 
     it { expect { collection.finalize! }.not_to(change(collection, :cap_summary)) }
 
+    context 'when a negative declaration pushes a member over the cap' do
+      let(:charged) { create(:mandate).user }
+
+      before do
+        owes(80, user: charged)
+        create(:declaration, :approved, user: charged, amount: -50)
+      end
+
+      it 'caps it and carries over the rest' do
+        collection.finalize!
+        expect(collection.transactions.where(user: charged).sum(:amount)).to eq 100
+      end
+
+      it { expect(collection.cap_summary[:carry_over_total]).to eq 180 }
+    end
+
     context 'when a member stays under the cap' do
       before { owes(80, user: create(:mandate).user) }
 

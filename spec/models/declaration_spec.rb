@@ -19,6 +19,12 @@ RSpec.describe Declaration do
       it { expect(declaration).not_to be_valid }
     end
 
+    context 'when with a negative amount' do
+      subject(:declaration) { build(:declaration, amount: -30) }
+
+      it { expect(declaration).to be_valid }
+    end
+
     context 'when without a description' do
       subject(:declaration) { build(:declaration, description: nil) }
 
@@ -129,6 +135,34 @@ RSpec.describe Declaration do
     end
 
     it { expect(described_class.in_fiscal_year(2025)).to contain_exactly(first_day, last_day) }
+  end
+
+  describe '#fiscal_year' do
+    it { expect(build(:declaration, purchase_date: Date.new(2025, 8, 1)).fiscal_year).to eq 2025 }
+    it { expect(build(:declaration, purchase_date: Date.new(2026, 7, 31)).fiscal_year).to eq 2025 }
+  end
+
+  describe 'a negative declaration' do
+    let(:declaration) { create(:declaration, amount: -30) }
+
+    before { create(:mandate, user: declaration.user) }
+
+    it { expect(declaration.approve!(create(:user))).to be true }
+
+    it 'is open for the whole amount once approved' do
+      declaration.approve!(create(:user))
+      expect(declaration.open_amount).to eq(-30)
+    end
+
+    context 'when partially charged' do
+      before do
+        declaration.approve!(create(:user))
+        create(:transaction, declaration:, user: declaration.user, amount: 10)
+      end
+
+      it { expect(declaration.paid_amount).to eq(-10) }
+      it { expect(declaration.open_amount).to eq(-20) }
+    end
   end
 
   describe 'paid by Alpha' do

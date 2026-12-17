@@ -44,9 +44,11 @@ module CollectionCap
   def uncapped_user_amounts
     totals = transactions.where(carried_over_at: nil).group(:user_id).order(:user_id).sum(:amount)
     pending_declaration_credits.each do |credit|
-      totals[credit[:declaration].user_id] -= credit[:amount]
+      user_id = credit[:declaration].user_id
+      # A negative declaration can charge a member who has nothing else on this collection
+      totals[user_id] = totals.fetch(user_id, 0) - credit[:amount]
     end
-    totals.values.select(&:positive?)
+    totals.sort.map(&:last).select(&:positive?)
   end
 
   def capped_amounts(amounts, cap)

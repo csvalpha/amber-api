@@ -19,12 +19,12 @@ RSpec.describe V1::Debit::CollectionResource, type: :resource do
     let(:declaration) { create(:declaration, :approved, amount: 10) }
     let(:other_declaration) { create(:declaration, :approved, amount: 40) }
     let(:own_credit) do
-      { declaration_id: declaration.id, user_id: declaration.user_id,
+      { declaration_id: declaration.id, user_id: declaration.user_id, user_name: declaration.user.full_name,
         description: declaration.description, amount: 10 }
     end
     let(:other_credit) do
       { declaration_id: other_declaration.id, user_id: other_declaration.user_id,
-        description: other_declaration.description, amount: 15 }
+        user_name: other_declaration.user.full_name, description: other_declaration.description, amount: 15 }
     end
 
     before do

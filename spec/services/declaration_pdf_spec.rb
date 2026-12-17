@@ -22,7 +22,13 @@ RSpec.describe DeclarationPdf do
   end
 
   describe '#folder' do
-    it { expect(pdf.folder).to eq '2026' }
+    it { expect(pdf.folder).to eq '2026-2027' }
+
+    context 'when bought before August' do
+      let(:declaration) { create(:declaration, :approved, user:, purchase_date: Date.new(2026, 7, 31)) }
+
+      it { expect(pdf.folder).to eq '2025-2026' }
+    end
   end
 
   describe '#render' do

@@ -20,7 +20,8 @@ class Declaration < ApplicationRecord
   # Paid with Alpha's money or card: approving it settles it, there is nothing to pay back
   timestamp_flag :paid_by_alpha
 
-  validates :amount, presence: true, numericality: { greater_than: 0 }
+  # A negative amount is what the member owes Alpha (e.g. a refund or something of Alpha's they sold)
+  validates :amount, presence: true, numericality: { other_than: 0 }
   validates :description, presence: true, length: { maximum: 255 }
   validates :purchase_date, presence: true
   validates_date :purchase_date, on_or_before: :today, allow_nil: true
@@ -38,6 +39,11 @@ class Declaration < ApplicationRecord
   scope :in_fiscal_year, ->(year) { where(purchase_date: Date.new(year, 8, 1)..Date.new(year + 1, 7, 31)) }
 
   after_commit :enqueue_pdf_upload, on: %i[create update], if: :pdf_outdated?
+
+  # The fiscal year of the purchase, like in_fiscal_year: a purchase in July 2027 is in 2026 (2026/2027)
+  def fiscal_year
+    purchase_date.month >= 8 ? purchase_date.year : purchase_date.year - 1
+  end
 
   # Settled on collections plus what the treasurer paid out by hand (e.g. a bank transfer)
   def paid_amount
@@ -86,7 +92,7 @@ class Declaration < ApplicationRecord
   end
 
   def amount_not_below_paid_amount
-    return if amount.blank? || amount >= paid_amount
+    return if amount.blank? || amount.abs >= paid_amount.abs
 
     errors.add(:amount, 'mag niet lager zijn dan het al uitbetaalde bedrag')
   end

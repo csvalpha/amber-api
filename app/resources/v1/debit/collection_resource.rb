@@ -39,11 +39,14 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
       credits = credits.select { |credit| credit[:declaration].user_id == current_user.id }
     end
 
-    credits.map do |credit|
-      declaration = credit[:declaration]
-      { declaration_id: declaration.id, user_id: declaration.user_id,
-        description: declaration.description, amount: credit[:amount] }
-    end
+    credits.map { |credit| serialize_credit(credit) }
+  end
+
+  # user_name: a member with only a negative declaration has no other line to take the name from
+  def serialize_credit(credit)
+    declaration = credit[:declaration]
+    { declaration_id: declaration.id, user_id: declaration.user_id, user_name: declaration.user.full_name,
+      description: declaration.description, amount: credit[:amount] }
   end
 
   # The UI sends null when the treasurer leaves the cap empty, which would override the column default
