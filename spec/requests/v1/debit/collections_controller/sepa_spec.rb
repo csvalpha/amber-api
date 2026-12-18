@@ -65,6 +65,18 @@ describe V1::Debit::CollectionsController do
               expect(OutstandingCreditsExportJob).to have_been_enqueued.with(record).at(5.minutes.from_now)
             end
           end
+
+          it 'still sends the files when the export can not be queued' do
+            allow(OutstandingCreditsExportJob).to receive(:set).and_raise(RedisClient::CannotConnectError)
+            expect(request.status).to eq 200
+          end
+
+          it 'reports when the export can not be queued' do
+            allow(OutstandingCreditsExportJob).to receive(:set).and_raise(RedisClient::CannotConnectError)
+            allow(Sentry).to receive(:capture_exception)
+            request
+            expect(Sentry).to have_received(:capture_exception)
+          end
         end
       end
     end

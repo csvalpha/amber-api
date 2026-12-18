@@ -63,12 +63,13 @@ class DeclarationPolicy < ApplicationPolicy
     true
   end
 
+  # Defining these replaces the update? check on the relationship endpoints, so they repeat it
   def replace_group?(_group)
-    true
+    update?
   end
 
   def remove_group?
-    true
+    update?
   end
 
   def receipt?

@@ -34,5 +34,10 @@ RSpec.describe OutstandingCreditsExport do
       expect(rows.drop(1)).to eq [[creditor.full_name, creditor.username, '12.50', '0.00'],
                                   [debtor.full_name, debtor.username, '0.00', '50.00']]
     end
+
+    it 'does not let a name run as a formula' do
+      creditor.update!(first_name: '=1+1')
+      expect(rows.second.first).to start_with "'=1+1"
+    end
   end
 end

@@ -40,9 +40,12 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
     records.where(id: current_user_or_application(options))
   }
   # e.g. filter[outstanding]=true: members who still owe something from a previous collection
-  filter :outstanding, apply: lambda { |records, value, _options|
+  # Who owes something is financial data: without debit/transaction.read only yourself
+  filter :outstanding, apply: lambda { |records, value, options|
     next records unless ActiveModel::Type::Boolean.new.cast(value.first)
 
+    user = options[:context][:user]
+    records = records.where(id: user&.id) unless user&.permission?(:read, Debit::Transaction)
     records.where(id: Debit::Transaction.carry_over_outstanding.select(:user_id))
   }
   filter :group, apply: lambda { |records, value, _options|

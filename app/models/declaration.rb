@@ -81,7 +81,7 @@ class Declaration < ApplicationRecord
   # Booked in the accounts by the treasurer (geboekt), independent of the payment status.
   # Booking again replaces the number, e.g. to correct a typo.
   def book!(booking_number, booker)
-    if booking_number.blank?
+    unless booking_number.is_a?(String) && booking_number.present?
       errors.add(:booking_number, 'moet ingevuld zijn')
       return false
     end
@@ -133,8 +133,10 @@ class Declaration < ApplicationRecord
   end
 
   # Approving depends on it, so it can only change while the declaration is pending
+  # The status is read under a row lock, like approving takes one, so an approval at the same time can not slip in
   def paid_by_alpha_unchanged_once_handled
-    return unless paid_by_alpha_at_changed? && !status_in_database.in?(%w[pending])
+    return unless paid_by_alpha_at_changed?
+    return if self.class.lock.where(id:).pick(:status) == 'pending'
 
     errors.add(:paid_by_alpha, 'kan niet meer aangepast worden')
   end

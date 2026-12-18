@@ -29,6 +29,11 @@ RSpec.describe PdfRasterizer do
       expect { described_class.pages(pdf_path) { nil } }.to raise_error(PdfRasterizer::Error)
     end
 
+    it 'raises when ghostscript renders no pages' do
+      allow(described_class).to receive(:run_with_deadline).and_return(true)
+      expect { described_class.pages(pdf_path) { nil } }.to raise_error(PdfRasterizer::Error)
+    end
+
     it 'raises when the file can not be rendered' do
       expect { described_class.pages(files.join('user_import.csv').to_s) { nil } }.to raise_error(PdfRasterizer::Error)
     end

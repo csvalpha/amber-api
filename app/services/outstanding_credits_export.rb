@@ -34,8 +34,13 @@ class OutstandingCreditsExport
       outstanding = user.outstanding_amount
       next if credit.zero? && outstanding.zero?
 
-      [user.full_name, user.username, format('%.2f', credit), format('%.2f', outstanding)]
+      [spreadsheet_safe(user.full_name), user.username, format('%.2f', credit), format('%.2f', outstanding)]
     end
+  end
+
+  # Names come from imports without restrictions; a leading = + - or @ would run as a formula in Excel
+  def spreadsheet_safe(text)
+    text.match?(/\A[=+\-@\t\r]/) ? "'#{text}" : text
   end
 
   def users

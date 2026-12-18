@@ -151,6 +151,7 @@ RSpec.describe Declaration do
     end
 
     it { expect(declaration.book!('', treasurer)).to be false }
+    it { expect(declaration.book!(142, treasurer)).to be false }
     it { expect(declaration.book!('x' * 51, treasurer)).to be false }
   end
 
@@ -198,6 +199,14 @@ RSpec.describe Declaration do
       it { expect(declaration.include_in_next_collection).to be false }
       it { expect(described_class.settleable).not_to include(declaration) }
       it { expect(declaration.update(paid_by_alpha: false)).to be false }
+    end
+
+    context 'when approved after it was loaded' do
+      it 'reads the status from the database' do
+        stale = described_class.find(declaration.id)
+        declaration.approve!(create(:user))
+        expect(stale.update(paid_by_alpha: false)).to be false
+      end
     end
 
     context 'when still pending' do

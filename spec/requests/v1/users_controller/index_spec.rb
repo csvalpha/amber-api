@@ -65,6 +65,20 @@ describe V1::UsersController do
       it { expect(json_object_ids).to contain_exactly(owing.id) }
       it { expect(json['data'].first['attributes']['outstanding_amount']).to eq('50.0') }
 
+      context 'when without debit/transaction.read' do
+        include_context 'when authenticated' do
+          let(:user) { create(:user, user_permission_list: %w[user.read]) }
+        end
+
+        it { expect(json_object_ids).to be_empty }
+
+        context 'when owing yourself' do
+          let(:owing) { user }
+
+          it { expect(json_object_ids).to contain_exactly(user.id) }
+        end
+      end
+
       context 'when false' do
         let(:record_url) { '/v1/users?filter[outstanding]=false' }
 

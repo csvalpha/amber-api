@@ -21,6 +21,8 @@ module CollectionCap
 
   # Totals for a cap, computed like finalize! and to_sepa do, so they match the SEPA download
   def cap_summary(cap = max_user_amount)
+    return recorded_cap_summary if finalized?
+
     amounts = uncapped_user_amounts
     capped = capped_amounts(amounts, cap)
     { capped_total: capped.sum.to_d, carry_over_total: (amounts.sum - capped.sum).to_d,
@@ -51,6 +53,13 @@ module CollectionCap
     totals.sort.map(&:last).select(&:positive?)
   end
 
+  # What finalize! recorded: collections finalized before the cap existed have no carry-outs
+  def recorded_cap_summary
+    charged = transactions.group(:user_id).order(:user_id).sum(:amount).values.select(&:positive?)
+    { capped_total: charged.sum.to_d, carry_over_total: -transactions.carried_over.sum(:amount).to_d,
+      sepa_file_count: self.class.split_by_limit(charged, &:itself).size }
+  end
+
   def capped_amounts(amounts, cap)
     amounts.map { |amount| [amount, cap].min }
   end
@@ -73,8 +82,10 @@ module CollectionCap
     end
   end
 
+  # Read under a row lock, like finalize! takes one, so a finalize at the same time can not slip in between
   def max_user_amount_unchanged_when_finalized
-    return unless max_user_amount_changed? && finalized_at_in_database.present?
+    return unless max_user_amount_changed? && persisted?
+    return if self.class.lock.where(id:).pick(:finalized_at).blank?
 
     errors.add(:max_user_amount, 'kan niet meer aangepast worden, de incasso is al definitief gemaakt')
   end

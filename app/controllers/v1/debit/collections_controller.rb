@@ -54,8 +54,11 @@ module V1::Debit
     end
 
     # A while after the download, so the export is made once the treasurer is done with the collection
+    # The treasurer still gets the SEPA files when the job can not be queued (e.g. Redis is down)
     def schedule_outstanding_credits_export
       OutstandingCreditsExportJob.set(wait: 5.minutes).perform_later(@model)
+    rescue StandardError => e
+      Sentry.capture_exception(e, extra: { collection_id: @model.id })
     end
 
     def send_compressed_sepa_files(sepa_files)

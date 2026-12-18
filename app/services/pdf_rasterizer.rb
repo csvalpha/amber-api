@@ -20,7 +20,11 @@ class PdfRasterizer
                  "-sOutputFile=#{File.join(dir, 'page-%03d.jpg')}", pdf_path]
       raise Error, 'Could not rasterize PDF receipt' unless run_with_deadline(command)
 
-      yield Dir.glob(File.join(dir, 'page-*.jpg'))
+      # e.g. an encrypted PDF: ghostscript succeeds without writing a page
+      paths = Dir.glob(File.join(dir, 'page-*.jpg'))
+      raise Error, 'PDF receipt has no readable pages' if paths.empty?
+
+      yield paths
     end
   end
 

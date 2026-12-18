@@ -27,6 +27,15 @@ RSpec.describe CollectionCap do
       it { expect(collection.update(max_user_amount: 100)).to be false }
       it { expect(collection.update(name: 'Incasso')).to be true }
     end
+
+    context 'when finalized after it was loaded' do
+      it 'reads finalized_at from the database' do
+        collection = create(:collection)
+        stale = Debit::Collection.find(collection.id)
+        collection.update!(finalized_at: Time.zone.now)
+        expect(stale.update(max_user_amount: 100)).to be false
+      end
+    end
   end
 
   describe '#import_total' do
@@ -55,6 +64,15 @@ RSpec.describe CollectionCap do
     end
 
     it { expect(collection.cap_summary(60)).to eq(capped_total: 180, carry_over_total: 120, sepa_file_count: 1) }
+  end
+
+  describe '#cap_summary when finalized before the cap existed' do
+    before do
+      owes(300)
+      collection.update!(finalized_at: Time.zone.now)
+    end
+
+    it { expect(collection.cap_summary).to include(capped_total: 300, carry_over_total: 0) }
   end
 
   describe '#suggested_cap' do

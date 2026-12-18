@@ -35,13 +35,26 @@ class V1::DeclarationResource < V1::ApplicationResource
   # The booking is for the treasurer's administration, members do not see it.
   def fetchable_fields
     fields = super - [:receipt]
-    fields -= BOOKING_FIELDS unless current_user&.permission?(:read, Declaration)
+    fields -= BOOKING_FIELDS unless booking_visible?
     fields
   end
 
   delegate :paid_amount, to: :@model
 
   delegate :open_amount, to: :@model
+
+  # The relationship endpoints (/relationships/booked_by and /booked_by) skip fetchable_fields
+  def booked_by_id
+    @model.booked_by_id if booking_visible?
+  end
+
+  def booked_by
+    V1::UserResource.new(@model.booked_by, context) if booking_visible? && @model.booked_by
+  end
+
+  def booking_visible?
+    current_user&.permission?(:read, Declaration) || false
+  end
 
   def has_receipt # rubocop:disable Naming/PredicatePrefix
     @model.receipt.present?
