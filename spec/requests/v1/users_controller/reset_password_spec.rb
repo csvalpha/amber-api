@@ -12,6 +12,7 @@ describe V1::UsersController do
       let(:params) { nil }
 
       it_behaves_like '204 No Content'
+
       it { expect(ActionMailer::Base.deliveries.count).to eq 0 }
     end
 
@@ -19,6 +20,7 @@ describe V1::UsersController do
       before { params.merge!(email: 'noreply@example.org') }
 
       it_behaves_like '204 No Content'
+
       it { expect(ActionMailer::Base.deliveries.count).to eq 0 }
     end
 
@@ -26,6 +28,7 @@ describe V1::UsersController do
       let(:record) { create(:user, login_enabled: false) }
 
       it_behaves_like '204 No Content'
+
       it { expect(ActionMailer::Base.deliveries.count).to eq 0 }
     end
 

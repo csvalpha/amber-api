@@ -118,6 +118,7 @@ RSpec.describe Activity do
           activity.category = 'vorming'
           activity.title = 'Really a new title'
           activity.publicly_visible = !activity.publicly_visible
+          activity.author = create(:user)
         end
 
         it { expect(activity).to be_valid }

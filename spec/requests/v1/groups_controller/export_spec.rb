@@ -23,6 +23,7 @@ describe V1::GroupsController do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(request.body).to include 'id' }
         it { expect(request.body).to include users.last.id.to_s }
 
@@ -38,6 +39,7 @@ describe V1::GroupsController do
           end
 
           it_behaves_like '200 OK'
+
           it { expect(request.body).to include 'first_name' }
           it { expect(request.body).to include 'last_name' }
           it { expect(request.body).to include users.last.first_name }

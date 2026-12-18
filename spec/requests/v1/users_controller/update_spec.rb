@@ -88,6 +88,7 @@ describe V1::UsersController do
         end
 
         it_behaves_like '200 OK'
+
         it { expect { request }.not_to(change(record, :password_digest)) }
       end
 
@@ -172,6 +173,7 @@ describe V1::UsersController do
         include_context 'when authenticated' do
           let(:user) { record }
         end
+
         let(:valid_attributes) { { login_enabled: false } }
 
         before { request && record.reload }

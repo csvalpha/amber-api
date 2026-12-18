@@ -19,6 +19,10 @@ class SoftDeleteCleanupJob < ApplicationJob
     record.really_destroy!
   rescue ActiveRecord::InvalidForeignKey => e
     Sentry.capture_exception(e, extra: { model: record.class.name, id: record.id })
+  rescue ActiveRecord::StaleObjectError, ActiveRecord::RecordNotFound
+    # An earlier destroy in this run (for example of a form with its responses) already changed or
+    # removed this record, so there is nothing left to clean up
+    nil
   end
 
   def models

@@ -73,7 +73,33 @@ RSpec.describe UserArchiveJob do
         article.update_columns(title: '') # rubocop:disable Rails/SkipsModelValidations
       end
 
-      it { expect { job }.to raise_error(ActiveRecord::RecordInvalid) }
+      it { expect { job }.not_to raise_error }
+      it { expect { job }.to change { article.reload.author_id }.from(user.id).to(0) }
+      it { expect { job }.to change { User.exists?(user.id) }.from(true).to(false) }
+
+      it do
+        allow(Sentry).to receive(:capture_exception)
+        job
+        expect(Sentry).to have_received(:capture_exception)
+          .with(an_instance_of(ActiveRecord::RecordInvalid), extra: { model: 'Article', id: article.id })
+      end
+    end
+
+    describe 'activities with form responses' do
+      let(:activity) { create(:activity, :with_form, author: user) }
+
+      before do
+        archive_user
+        create(:response, form: activity.form)
+        allow(Sentry).to receive(:capture_exception)
+      end
+
+      it { expect { job }.to change { activity.reload.author_id }.from(user.id).to(0) }
+
+      it do
+        job
+        expect(Sentry).not_to have_received(:capture_exception)
+      end
     end
 
     describe 'other entities are destroyed' do

@@ -12,6 +12,7 @@ describe V1::DeclarationsController do
 
     context 'when not authenticated' do
       it_behaves_like '401 Unauthorized'
+
       it { expect { request }.not_to(change(Declaration, :count)) }
     end
 
@@ -19,6 +20,7 @@ describe V1::DeclarationsController do
       include_context 'when authenticated'
 
       it_behaves_like '201 Created'
+
       it { expect { request }.to(change(Declaration, :count).by(1)) }
 
       it 'creates the declaration for the current user' do

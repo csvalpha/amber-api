@@ -23,6 +23,7 @@ describe V1::DeclarationsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect { request }.to(change { record.reload.description }.to('Nieuwe omschrijving')) }
 
       context 'when the declaration is approved' do
@@ -49,6 +50,7 @@ describe V1::DeclarationsController do
         before { record }
 
         it_behaves_like '200 OK'
+
         it { expect { request }.to have_enqueued_job(DeclarationPdfJob) }
       end
 
@@ -57,6 +59,7 @@ describe V1::DeclarationsController do
         let(:attributes) { { include_in_next_collection: false } }
 
         it_behaves_like '200 OK'
+
         it { expect { request }.to(change { record.reload.include_in_next_collection }.to(false)) }
       end
 

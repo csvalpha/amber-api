@@ -22,6 +22,7 @@ describe V1::UsersController do
         let(:group) { create(:group) }
         let(:user) { create(:user, groups: [group]) }
       end
+
       let(:record_url) { '/v1/users?filter[me]' }
 
       it { expect(json_object_ids).to contain_exactly(user.id) }

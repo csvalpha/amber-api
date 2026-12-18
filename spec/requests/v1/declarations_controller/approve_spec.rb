@@ -26,6 +26,7 @@ describe V1::DeclarationsController do
       end
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.reload.status }.to('approved')) }
       it { expect { request }.to have_enqueued_mail(DeclarationMailer, :approved_email) }
       it { expect { request }.to have_enqueued_job(DeclarationPdfJob) }
@@ -46,6 +47,7 @@ describe V1::DeclarationsController do
         before { record.user.mandates.delete_all }
 
         it_behaves_like '422 Unprocessable Content'
+
         it { expect { request }.not_to have_enqueued_mail(DeclarationMailer, :approved_email) }
       end
     end

@@ -17,7 +17,16 @@ describe V1::Debit::TransactionsController do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(json_object_ids).to contain_exactly(records.first.id) }
+
+        context 'when filtering on another user' do
+          subject(:request) { get("#{record_url}?filter[user]=#{records.second.user.id}") }
+
+          it_behaves_like '200 OK'
+
+          it { expect(json_object_ids).to be_empty }
+        end
       end
 
       context 'when with permission' do
@@ -26,9 +35,11 @@ describe V1::Debit::TransactionsController do
             create(:user, user_permission_list: ['debit/transaction.read'])
           end
         end
+
         before { records }
 
         it_behaves_like '200 OK'
+
         it { expect(json_object_ids).to match_array(records.map(&:id)) }
       end
     end
@@ -37,7 +48,22 @@ describe V1::Debit::TransactionsController do
       include_context 'when authenticated' do
         let(:user) { create(:user, user_permission_list: [record_permission]) }
       end
-      it_behaves_like 'a filterable model for', [:collection]
+      it_behaves_like 'a filterable model for', %i[collection user]
+
+      context 'when filtering on user and collection' do
+        let(:collection) { records.first.collection }
+        let(:other_transaction) { create(:transaction, user: records.first.user) }
+
+        subject(:request) do
+          get("#{record_url}?filter[user]=#{records.first.user.id}&filter[collection]=#{collection.id}")
+        end
+
+        before { other_transaction }
+
+        it_behaves_like '200 OK'
+
+        it { expect(json_object_ids).to contain_exactly(records.first.id) }
+      end
     end
   end
 end
