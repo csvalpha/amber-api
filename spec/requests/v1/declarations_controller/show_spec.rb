@@ -42,6 +42,12 @@ describe V1::DeclarationsController do
         end
 
         it { expect(json['data']['id']).to eq record.booked_by_id.to_s }
+
+        context 'when including the booker' do
+          let(:request) { get("#{record_url}?include=booked_by") }
+
+          it { expect(json['included'].pluck('id')).to contain_exactly(record.booked_by_id.to_s) }
+        end
       end
     end
 

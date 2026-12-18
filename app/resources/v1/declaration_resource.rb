@@ -48,7 +48,8 @@ class V1::DeclarationResource < V1::ApplicationResource
     @model.booked_by_id if booking_visible?
   end
 
-  def booked_by
+  # The serializer passes options when booked_by is included
+  def booked_by(_options = {})
     V1::UserResource.new(@model.booked_by, context) if booking_visible? && @model.booked_by
   end
 

@@ -63,6 +63,11 @@ RSpec.describe GroupDeclarationsZip do
     it { expect(overview[2]).to include 'Jan', 'de Vries', '12,50' }
     it { expect(overview.last).to eq ['Totaal', nil, nil, nil, nil, nil, '8,50', nil] }
 
+    it 'does not let a description run as a formula' do
+      later.update_column(:description, '=1+1') # rubocop:disable Rails/SkipsModelValidations
+      expect(overview[2]).to include "'=1+1"
+    end
+
     context 'when there are no declarations' do
       subject(:zip) { described_class.new(group, 2020) }
 

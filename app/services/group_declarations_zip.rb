@@ -54,9 +54,9 @@ class GroupDeclarationsZip
 
   def overview_row(declaration, index)
     user = declaration.user
-    [index + 1, entry_name(declaration, index), declaration.purchase_date.iso8601, user.first_name,
-     [user.last_name_prefix, user.last_name].compact_blank.join(' '), declaration.description,
-     format_amount(declaration.amount), declaration.status]
+    texts = [user.first_name, [user.last_name_prefix, user.last_name].compact_blank.join(' '), declaration.description]
+    [index + 1, entry_name(declaration, index), declaration.purchase_date.iso8601,
+     *texts.map { |text| SpreadsheetText.safe(text) }, format_amount(declaration.amount), declaration.status]
   end
 
   def format_amount(amount)
