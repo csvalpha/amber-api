@@ -30,6 +30,7 @@ Rails.application.routes.draw do
       jsonapi_relationships
       member do
         get :export
+        get :declarations
       end
     end
     jsonapi_resources :mail_aliases

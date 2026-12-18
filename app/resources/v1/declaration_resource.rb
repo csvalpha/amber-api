@@ -77,6 +77,13 @@ class V1::DeclarationResource < V1::ApplicationResource
     %i[description]
   end
 
+  # The treasurer can also find a declaration by its booking number, members do not see it
+  def self.apply_filter(records, filter, value, options)
+    return super unless filter == :search && options[:context][:user]&.permission?(:read, Declaration)
+
+    search(records, value, searchable_fields + %i[booking_number])
+  end
+
   before_create do
     @model.user_id ||= current_user.id
   end

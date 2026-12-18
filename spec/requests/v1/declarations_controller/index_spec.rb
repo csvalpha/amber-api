@@ -41,6 +41,16 @@ describe V1::DeclarationsController do
           it { expect(json_object_ids).to contain_exactly(records.first.id) }
         end
       end
+
+      context 'when searching on a booking number' do
+        let(:request) { get("#{record_url}?filter[search]=BK-0142") }
+
+        before { records.first.update!(booking_number: 'BK-0142', booked_at: Time.zone.now) }
+
+        it 'does not find it, members do not see the booking' do
+          expect(json_object_ids).to be_empty
+        end
+      end
     end
 
     context 'when with permission' do
@@ -96,6 +106,23 @@ describe V1::DeclarationsController do
           let(:request) { get("#{record_url}?filter[booked]=false") }
 
           it { expect(json_object_ids).to match_array(records.map(&:id)) }
+        end
+      end
+
+      context 'when searching on a booking number' do
+        let(:booked) do
+          create(:declaration, :approved, description: 'Taart', booking_number: 'BK-0142', booked_at: Time.zone.now)
+        end
+        let(:request) { get("#{record_url}?filter[search]=bk-0142") }
+
+        before { booked }
+
+        it { expect(json_object_ids).to contain_exactly(booked.id) }
+
+        context 'when searching on a description' do
+          let(:request) { get("#{record_url}?filter[search]=taart") }
+
+          it { expect(json_object_ids).to contain_exactly(booked.id) }
         end
       end
     end

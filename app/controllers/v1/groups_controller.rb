@@ -1,6 +1,6 @@
 class V1::GroupsController < V1::ApplicationController
   before_action :doorkeeper_authorize!, except: %i[get_related_resource]
-  before_action :set_model, only: %i[export]
+  before_action :set_model, only: %i[export declarations]
 
   def export
     authorize @model
@@ -12,6 +12,16 @@ class V1::GroupsController < V1::ApplicationController
     records = User.active_users_for_group(@model)
     send_data records.to_csv(permitted_serializable_user_attributes),
               filename: "users-#{Time.zone.today}.csv"
+  end
+
+  # e.g. ?fiscal_year=2025 for 1 August 2025 up to and including 31 July 2026
+  def declarations
+    authorize @model
+    fiscal_year = Integer(params[:fiscal_year], exception: false)
+    return head :unprocessable_entity unless fiscal_year
+
+    zip = GroupDeclarationsZip.new(@model, fiscal_year)
+    send_data zip.render, filename: zip.filename, type: 'application/zip'
   end
 
   private

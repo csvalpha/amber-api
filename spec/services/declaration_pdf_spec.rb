@@ -42,6 +42,13 @@ RSpec.describe DeclarationPdf do
       let!(:mandate) { create(:mandate, user:) }
 
       it { expect(text).to include mandate.iban }
+
+      context 'when without the IBAN' do
+        subject(:pdf) { described_class.new(declaration, include_iban: false) }
+
+        it { expect(text).not_to include mandate.iban, 'IBAN' }
+        it { expect(text).to include 'Jan de Vries', '€ 12,50' }
+      end
     end
 
     context 'when with an image receipt' do
