@@ -19,6 +19,8 @@ class V1::GroupsController < V1::ApplicationController
     authorize @model
     fiscal_year = Integer(params[:fiscal_year], exception: false)
     return head :unprocessable_entity unless fiscal_year
+    # Committee members only get recent years, the treasurer any year
+    return head :forbidden unless current_user.permission?(:read, Declaration) || FiscalYear.recent.cover?(fiscal_year)
 
     zip = GroupDeclarationsZip.new(@model, fiscal_year)
     send_data zip.render, filename: zip.filename, type: 'application/zip'
