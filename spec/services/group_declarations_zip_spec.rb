@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe GroupDeclarationsZip do
-  subject(:zip) { described_class.new(group, 2025) }
+  subject(:zip) { described_class.fiscal_year(group, 2025) }
 
   let(:group) { create(:group, name: 'Barcie', declarations_allowed: true) }
   let(:jan) { create(:user, first_name: 'Jan', last_name_prefix: 'de', last_name: 'Vries') }
@@ -32,6 +32,11 @@ RSpec.describe GroupDeclarationsZip do
 
   describe '#filename' do
     it { expect(zip.filename).to eq '2025-2026_barcie_declaraties.zip' }
+
+    it do
+      recent = described_class.recent(group, Date.new(2026, 12, 19))
+      expect(recent.filename).to eq 'laatste-10-maanden_2026-12-19_barcie_declaraties.zip'
+    end
   end
 
   describe '#declarations' do
@@ -44,6 +49,13 @@ RSpec.describe GroupDeclarationsZip do
 
     it 'has the handled declarations of the group in the fiscal year, on purchase date' do
       expect(zip.declarations).to eq [earlier, later]
+    end
+  end
+
+  describe '.recent' do
+    it 'has the declarations of the last 10 months' do
+      recent = described_class.recent(group, Date.new(2026, 12, 19))
+      expect(recent.declarations).to eq [later]
     end
   end
 
@@ -69,7 +81,7 @@ RSpec.describe GroupDeclarationsZip do
     end
 
     context 'when there are no declarations' do
-      subject(:zip) { described_class.new(group, 2020) }
+      subject(:zip) { described_class.fiscal_year(group, 2020) }
 
       it { expect(entries.keys).to eq %w[overzicht.csv] }
       it { expect(overview.last).to include 'Totaal', '0,00' }

@@ -38,7 +38,7 @@ class Declaration < ApplicationRecord
 
   scope :settleable, -> { where(status: %w[approved partially_paid], include_in_next_collection: true) }
   # The fiscal year runs from 1 August to 31 July, e.g. 2025 is 2025/2026
-  scope :in_fiscal_year, ->(year) { where(purchase_date: Date.new(year, 8, 1)..Date.new(year + 1, 7, 31)) }
+  scope :in_fiscal_year, ->(year) { where(purchase_date: FiscalYear.dates(year)) }
 
   after_commit :enqueue_pdf_upload, on: %i[create update], if: :pdf_outdated?
 

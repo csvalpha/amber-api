@@ -1,25 +1,38 @@
 require 'csv'
 require 'zip'
 
-# The declarations of a committee in one fiscal year, for the final calculation by its own treasurer:
+# The declarations of a committee in a period, for the final calculation by its own treasurer:
 # the declaration PDFs numbered on purchase date, plus an overview with the total.
+# The treasurer of Alpha picks a fiscal year, committee members get the last RECENT_MONTHS months.
 # The PDFs leave out the IBAN, members of the committee may not see each other's bank account.
 class GroupDeclarationsZip
   STATUSES = %w[approved partially_paid paid].freeze
   OVERVIEW_HEADERS = %w[Nr Bestand Datum Voornaam Achternaam Omschrijving Bedrag Status].freeze
 
-  def initialize(group, fiscal_year)
-    @group = group
-    @fiscal_year = fiscal_year
-  end
+  RECENT_MONTHS = 10
 
   # e.g. 2025-2026_barcie_declaraties.zip
+  def self.fiscal_year(group, year)
+    new(group, FiscalYear.dates(year), FiscalYear.folder(Date.new(year, FiscalYear::START_MONTH)))
+  end
+
+  # e.g. laatste-10-maanden_2026-12-19_barcie_declaraties.zip
+  def self.recent(group, today = Time.zone.today)
+    new(group, (today - RECENT_MONTHS.months)..today, "laatste-#{RECENT_MONTHS}-maanden_#{today.iso8601}")
+  end
+
+  def initialize(group, dates, label)
+    @group = group
+    @dates = dates
+    @label = label
+  end
+
   def filename
-    "#{FiscalYear.folder(Date.new(@fiscal_year, 8, 1))}_#{@group.name.parameterize}_declaraties.zip"
+    "#{@label}_#{@group.name.parameterize}_declaraties.zip"
   end
 
   def declarations
-    @declarations ||= Declaration.where(group: @group, status: STATUSES).in_fiscal_year(@fiscal_year)
+    @declarations ||= Declaration.where(group: @group, status: STATUSES, purchase_date: @dates)
                                  .includes(:user, :approved_by).order(:purchase_date, :id).to_a
   end
 

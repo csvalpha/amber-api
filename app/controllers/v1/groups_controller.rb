@@ -14,19 +14,24 @@ class V1::GroupsController < V1::ApplicationController
               filename: "users-#{Time.zone.today}.csv"
   end
 
-  # e.g. ?fiscal_year=2025 for 1 August 2025 up to and including 31 July 2026
+  # The treasurer picks a fiscal year, e.g. ?fiscal_year=2025 for 1 August 2025 up to and including
+  # 31 July 2026. Committee members always get the last months (GroupDeclarationsZip::RECENT_MONTHS).
   def declarations
     authorize @model
-    fiscal_year = Integer(params[:fiscal_year], exception: false)
-    return head :unprocessable_entity unless fiscal_year
-    # Committee members only get recent years, the treasurer any year
-    return head :forbidden unless current_user.permission?(:read, Declaration) || FiscalYear.recent.cover?(fiscal_year)
+    zip = declarations_zip
+    return head :unprocessable_entity unless zip
 
-    zip = GroupDeclarationsZip.new(@model, fiscal_year)
     send_data zip.render, filename: zip.filename, type: 'application/zip'
   end
 
   private
+
+  def declarations_zip
+    return GroupDeclarationsZip.recent(@model) unless current_user.permission?(:read, Declaration)
+
+    fiscal_year = Integer(params[:fiscal_year], exception: false)
+    GroupDeclarationsZip.fiscal_year(@model, fiscal_year) if fiscal_year
+  end
 
   def send_export_notifications(description)
     return unless Rails.env.production? || Rails.env.staging?

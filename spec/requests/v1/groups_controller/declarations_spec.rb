@@ -28,19 +28,12 @@ describe V1::GroupsController do
         it_behaves_like '200 OK'
 
         it { expect(request.headers['Content-Type']).to eq 'application/zip' }
-        it { expect(request.headers['Content-Disposition']).to include '2025-2026_barcie_declaraties.zip' }
         it { expect(request.body).to start_with 'PK' }
 
-        context 'when the fiscal year is not a number' do
-          let(:record_url) { "/v1/groups/#{record.id}/declarations?fiscal_year=abc" }
-
-          it_behaves_like '422 Unprocessable Content in Plain Text'
-        end
-
-        context 'when the fiscal year ended more than 10 months ago' do
-          let(:record_url) { "/v1/groups/#{record.id}/declarations?fiscal_year=2024" }
-
-          it_behaves_like '403 Forbidden'
+        it 'gets the last 10 months whatever fiscal year is asked' do
+          expect(request.headers['Content-Disposition']).to include(
+            'laatste-10-maanden_2026-12-19_barcie_declaraties.zip'
+          )
         end
       end
     end
@@ -52,10 +45,12 @@ describe V1::GroupsController do
 
       it_behaves_like '200 OK'
 
-      context 'when the fiscal year is older' do
-        let(:record_url) { "/v1/groups/#{record.id}/declarations?fiscal_year=2020" }
+      it { expect(request.headers['Content-Disposition']).to include '2025-2026_barcie_declaraties.zip' }
 
-        it_behaves_like '200 OK'
+      context 'when the fiscal year is not a number' do
+        let(:record_url) { "/v1/groups/#{record.id}/declarations?fiscal_year=abc" }
+
+        it_behaves_like '422 Unprocessable Content in Plain Text'
       end
     end
   end
