@@ -48,9 +48,9 @@ class GroupDeclarationsZip
     buffer.string
   end
 
-  # e.g. 001_2026-03-14_jan_12,50.pdf
+  # e.g. 1_2026-03-14_jan_12,50.pdf
   def entry_name(declaration, index)
-    number = (index + 1).to_s.rjust(3, '0')
+    number = index + 1
     "#{number}_#{declaration.purchase_date.iso8601}_#{declaration.user.first_name.parameterize}_" \
       "#{format_amount(declaration.amount)}.pdf"
   end

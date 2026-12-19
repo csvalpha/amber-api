@@ -61,13 +61,13 @@ RSpec.describe GroupDeclarationsZip do
 
   describe '#render' do
     it 'numbers the PDFs on purchase date with the date, first name and amount' do
-      expect(entries.keys).to eq %w[001_2025-09-01_anne-marie_-4,00.pdf 002_2026-03-14_jan_12,50.pdf overzicht.csv]
+      expect(entries.keys).to eq %w[1_2025-09-01_anne-marie_-4,00.pdf 2_2026-03-14_jan_12,50.pdf overzicht.csv]
     end
 
-    it { expect(entries['002_2026-03-14_jan_12,50.pdf']).to start_with '%PDF' }
+    it { expect(entries['2_2026-03-14_jan_12,50.pdf']).to start_with '%PDF' }
 
     it 'lists the declarations in the overview' do
-      expect(overview[1]).to eq ['1', '001_2025-09-01_anne-marie_-4,00.pdf', '2025-09-01', 'Anne Marie', 'Bakker',
+      expect(overview[1]).to eq ['1', '1_2025-09-01_anne-marie_-4,00.pdf', '2025-09-01', 'Anne Marie', 'Bakker',
                                  'Statiegeld', '-4,00', 'paid']
     end
 
