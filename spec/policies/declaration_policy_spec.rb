@@ -26,4 +26,37 @@ RSpec.describe DeclarationPolicy, type: :policy do
       it { expect(resolved).to be_empty }
     end
   end
+
+  describe '#book?' do
+    let(:treasurer) { create(:user, user_permission_list: ['declaration.update']) }
+
+    it { expect(described_class.new(treasurer, create(:declaration, :approved)).book?).to be true }
+    it { expect(described_class.new(treasurer, create(:declaration, :approved, status: :paid)).book?).to be true }
+    it { expect(described_class.new(treasurer, create(:declaration)).book?).to be false }
+    it { expect(described_class.new(owner, create(:declaration, :approved, user: owner)).book?).to be false }
+  end
+
+  describe '#replace_group? and #remove_group?' do
+    let(:pending) { create(:declaration, user: owner) }
+    let(:reader) { create(:user, user_permission_list: ['declaration.read']) }
+
+    it { expect(described_class.new(owner, pending).replace_group?(create(:group))).to be true }
+    it { expect(described_class.new(owner, pending).remove_group?).to be true }
+    it { expect(described_class.new(reader, pending).replace_group?(create(:group))).to be false }
+    it { expect(described_class.new(reader, pending).remove_group?).to be false }
+
+    it do
+      approved = create(:declaration, :approved, user: owner)
+      expect(described_class.new(owner, approved).replace_group?(create(:group))).to be false
+    end
+  end
+
+  describe '#create_with_user?' do
+    it { expect(described_class.new(owner, Declaration).create_with_user?(create(:user))).to be false }
+
+    it do
+      treasurer = create(:user, user_permission_list: ['declaration.update'])
+      expect(described_class.new(treasurer, Declaration).create_with_user?(create(:user))).to be true
+    end
+  end
 end

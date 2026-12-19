@@ -2,6 +2,10 @@ module Debit
   class Collection < ApplicationRecord
     require 'csv'
     include DeclarationSettlement
+    include CollectionCap
+
+    # Most the bank accepts in one SEPA file
+    SEPA_FILE_LIMIT = 4990
 
     attr_accessor(:import_file)
 
@@ -16,12 +20,32 @@ module Debit
       transactions.sum(:amount)
     end
 
+    # Splits items over SEPA files in order: a new file starts when the next amount does not fit.
+    # CollectionCap#suggested_cap uses the same splitting, so its file count matches to_sepa.
+    def self.split_by_limit(items, limit = SEPA_FILE_LIMIT) # rubocop:disable Metrics/MethodLength
+      batches = []
+      current_sum = 0
+
+      items.each do |item|
+        amount = yield(item)
+        if batches.empty? || current_sum + amount > limit
+          batches << []
+          current_sum = 0
+        end
+        batches.last << item
+        current_sum += amount
+      end
+
+      batches
+    end
+
     def to_sepa # rubocop:disable Metrics/MethodLength
       return unless validate_date_is_in_future
 
-      users = transactions.includes(:user).map(&:user).flatten.uniq
+      # Ordered by id, like CollectionCap, so the files match the suggested cap
+      users = User.where(id: transactions.select(:user_id)).order(:id)
 
-      transactions_by_batch = split_transactions_by_limit(4990, users)
+      transactions_by_batch = split_transactions_by_limit(users)
       sepa_files = []
 
       transactions_by_batch.each do |batch|
@@ -44,29 +68,14 @@ module Debit
 
     private
 
-    def split_transactions_by_limit(max_amount, users) # rubocop:disable Metrics/MethodLength
-      batches = []
-      current_batch = []
-      current_sum = 0
-
-      users.each do |user|
+    def split_transactions_by_limit(users)
+      entries = users.filter_map do |user|
         user_amount = user_amount(user)
         user_mandate = user_mandate(user)
-
-        next unless user_amount && user_mandate
-
-        if current_sum + user_amount > max_amount
-          batches << current_batch unless current_batch.empty?
-          current_batch = []
-          current_sum = 0
-        end
-
-        current_batch << [user, user_amount, user_mandate]
-        current_sum += user_amount
+        [user, user_amount, user_mandate] if user_amount && user_mandate
       end
 
-      batches << current_batch unless current_batch.empty?
-      batches
+      self.class.split_by_limit(entries) { |_user, amount, _mandate| amount }
     end
 
     def add_transaction(sdd, amount, mandate) # rubocop:disable Metrics/MethodLength

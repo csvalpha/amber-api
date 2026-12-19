@@ -71,6 +71,37 @@ RSpec.describe Debit::Transaction do
     end
   end
 
+  describe '.carry_over_outstanding' do
+    let(:previous) { create(:collection) }
+    let!(:carried_out) { create(:transaction, collection: previous, amount: -50, carried_over: true) }
+    let(:next_collection) { create(:collection) }
+
+    before do
+      create(:transaction, collection: previous, amount: 250)
+      previous.update!(finalized_at: Time.zone.now)
+    end
+
+    context 'when not carried into a next collection yet' do
+      it { expect(described_class.carry_over_outstanding).to contain_exactly(carried_out) }
+    end
+
+    context 'when carried into a collection that is still open' do
+      before { next_collection }
+
+      it { expect(next_collection.transactions.where(carried_over_from: carried_out)).to exist }
+      it { expect(described_class.carry_over_outstanding).to contain_exactly(carried_out) }
+    end
+
+    context 'when the next collection is finalized' do
+      before do
+        next_collection
+        next_collection.update!(finalized_at: Time.zone.now)
+      end
+
+      it { expect(described_class.carry_over_outstanding).to be_empty }
+    end
+  end
+
   describe '.transactions_for' do
     context 'when transaction is for user' do
       let(:scoped) { described_class.transactions_for(transaction.user) }

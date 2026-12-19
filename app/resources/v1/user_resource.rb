@@ -7,7 +7,7 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
              :picture_publication_preference, :ical_secret_key, :ical_categories,
              :password, :avatar, :avatar_url, :avatar_thumb_url,
              :user_details_sharing_preference, :allow_sofia_sharing, :trailer_drivers_license,
-             :sidekiq_access, :setup_complete
+             :sidekiq_access, :setup_complete, :outstanding_amount
 
   def avatar_url
     @model.avatar.url
@@ -39,6 +39,15 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
   filter :me, apply: lambda { |records, _value, options|
     records.where(id: current_user_or_application(options))
   }
+  # e.g. filter[outstanding]=true: members who still owe something from a previous collection
+  # Who owes something is financial data: without debit/transaction.read only yourself
+  filter :outstanding, apply: lambda { |records, value, options|
+    next records unless ActiveModel::Type::Boolean.new.cast(value.first)
+
+    user = options[:context][:user]
+    records = records.where(id: user&.id) unless user&.permission?(:read, Debit::Transaction)
+    records.where(id: Debit::Transaction.carry_over_outstanding.select(:user_id))
+  }
   filter :group, apply: lambda { |records, value, _options|
     records.active_users_for_group(Group.find_by(name: value))
   }
@@ -61,6 +70,7 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
                          sidekiq_access setup_complete]
     end
     allowed_keys += %i[picture_publication_preference] if read_or_me?
+    allowed_keys += %i[outstanding_amount] if me? || current_user&.permission?(:read, Debit::Transaction)
     if read_user_details? && !application_is_sofia?
       allowed_keys += %i[email birthday address postcode city phone_number food_preferences vegetarian
                          study start_study trailer_drivers_license]

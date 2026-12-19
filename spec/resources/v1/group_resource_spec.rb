@@ -11,7 +11,8 @@ RSpec.describe V1::GroupResource, type: :resource do
          memberships users permissions]
     end
     let(:authenticated_fields) do
-      %i[description description_camofied kind recognized_at_gma rejected_at_gma administrative]
+      %i[description description_camofied kind recognized_at_gma rejected_at_gma administrative
+         declarations_allowed]
     end
     let(:group) { create(:group) }
     let(:resource) { described_class.new(group, context) }
@@ -58,6 +59,40 @@ RSpec.describe V1::GroupResource, type: :resource do
 
       it { expect(filtered).to eq [group] }
       it { expect(filtered.length).to eq 1 }
+    end
+
+    describe 'declarations_allowed' do
+      let(:group) { create(:group, declarations_allowed: true) }
+      let(:other_group) { create(:group, declarations_allowed: false) }
+
+      before do
+        group
+        other_group
+      end
+
+      context 'when true' do
+        let(:filter) { { declarations_allowed: [true] } }
+
+        it { expect(filtered).to eq [group] }
+      end
+
+      context 'when false' do
+        let(:filter) { { declarations_allowed: [false] } }
+
+        it { expect(filtered).to eq [other_group] }
+      end
+    end
+  end
+
+  describe '#creatable_fields' do
+    context 'when with update permission' do
+      let(:user) { create(:user, user_permission_list: ['group.update']) }
+
+      it { expect(described_class.creatable_fields(context)).to include(:declarations_allowed) }
+    end
+
+    context 'when without permission' do
+      it { expect(described_class.creatable_fields(context)).not_to include(:declarations_allowed) }
     end
   end
 end

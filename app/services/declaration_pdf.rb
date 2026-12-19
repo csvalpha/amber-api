@@ -3,14 +3,16 @@ require 'prawn'
 # All text is converted to Windows-1252 in #printable, so the built-in fonts suffice
 Prawn::Fonts::AFM.hide_m17n_warning = true
 
-# Renders an approved declaration as a single A4: the details on top and the receipt
-# (or the reason why it is missing) scaled into the remaining space
-class DeclarationPdf
+# Renders an approved declaration on A4: the details on top and the receipt (or the reason why it
+# is missing) scaled into the remaining space. Further pages of a PDF receipt each get their own page.
+class DeclarationPdf # rubocop:disable Metrics/ClassLength -- the whole layout of the PDF stays in one place
   DETAILS_MAX_HEIGHT = 220
   REASON_MAX_HEIGHT = 400
 
-  def initialize(declaration)
+  # Without the IBAN for downloads by other members, e.g. GroupDeclarationsZip
+  def initialize(declaration, include_iban: true)
     @declaration = declaration
+    @include_iban = include_iban
   end
 
   # e.g. 2026-11-18_jan_de-vries_12_declaratie.pdf, based on the submission date so it never changes
@@ -20,8 +22,10 @@ class DeclarationPdf
     "#{submitted_on.iso8601}_#{first_name}_#{last_name}_#{@declaration.id}_declaratie.pdf"
   end
 
+  # The fiscal year of the purchase, e.g. 2026-2027.
+  # A changed purchase date uploads the PDF again, and DeclarationPdfJob then removes the old file.
   def folder
-    submitted_on.year.to_s
+    FiscalYear.folder(@declaration.purchase_date)
   end
 
   def render
@@ -68,14 +72,23 @@ class DeclarationPdf
   end
 
   def details
-    {
+    fields = {
       'Declaratienummer' => @declaration.id,
       'Naam' => user.full_name,
       'IBAN' => iban,
       'Bedrag' => ActiveSupport::NumberHelper.number_to_currency(@declaration.amount, unit: '€', separator: ',',
                                                                                       delimiter: '.'),
       'Omschrijving' => @declaration.description
-    }.merge(dates)
+    }
+    fields.delete('IBAN') unless @include_iban
+    fields.merge(optional_details, dates)
+  end
+
+  # Only shown when filled in
+  def optional_details
+    { 'Commissie' => @declaration.group&.name,
+      'Betaald door' => ('Alpha (niets terug te betalen)' if @declaration.paid_by_alpha?),
+      'Opmerkingen' => @declaration.remarks }.compact_blank
   end
 
   def dates
@@ -114,7 +127,12 @@ class DeclarationPdf
   # A PDF receipt that ghostscript can not read (e.g. damaged or encrypted) should not block
   # the download or the Nextcloud upload; the original file stays available in Amber
   def render_receipt_image(document)
-    document.image receipt_image_path, fit: [document.bounds.width, document.cursor], position: :center
+    receipt_images do |paths|
+      paths.each_with_index do |path, index|
+        document.start_new_page if index.positive?
+        document.image path, fit: [document.bounds.width, document.cursor], position: :center
+      end
+    end
   rescue PdfRasterizer::Error
     document.text 'Bon kon niet worden weergegeven, zie het originele bestand in Amber', size: 14, style: :bold
   end
@@ -125,11 +143,10 @@ class DeclarationPdf
   end
 
   # Prawn can only embed JPG and PNG, receipts are stored as JPG or PDF.
-  # For a PDF receipt the first page is rasterized, see PdfRasterizer.
-  def receipt_image_path
-    return @declaration.receipt.path unless @declaration.receipt.pdf?
+  # The pages of a PDF receipt are rasterized, see PdfRasterizer.
+  def receipt_images(&)
+    return yield([@declaration.receipt.path]) unless @declaration.receipt.pdf?
 
-    @rasterized_receipt ||= PdfRasterizer.first_page(@declaration.receipt.path)
-    @rasterized_receipt.path
+    PdfRasterizer.pages(@declaration.receipt.path) { |paths| yield paths.sort }
   end
 end
