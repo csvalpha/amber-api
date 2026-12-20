@@ -26,6 +26,19 @@ RSpec.describe NextcloudWebdav do
     end
   end
 
+  describe '#download' do
+    it 'returns the content of the file' do
+      stub_request(:get, "#{base_url}/Declaraties/bon.pdf").with(basic_auth: %w[questor secret])
+                                                           .to_return(status: 200, body: '%PDF stored')
+      expect(client.download('Declaraties/bon.pdf')).to eq '%PDF stored'
+    end
+
+    it 'raises when the file can not be fetched' do
+      stub_request(:get, "#{base_url}/Declaraties/bon.pdf").to_return(status: 404)
+      expect { client.download('Declaraties/bon.pdf') }.to raise_error(NextcloudWebdav::Error)
+    end
+  end
+
   describe '#delete' do
     it 'ignores files that are already gone' do
       stub_request(:delete, "#{base_url}/old.pdf").to_return(status: 404)

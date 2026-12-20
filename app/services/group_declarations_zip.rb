@@ -4,7 +4,7 @@ require 'zip'
 # The declarations of a committee in a period, for the final calculation by its own treasurer:
 # the declaration PDFs numbered on purchase date, plus an overview with the total.
 # The treasurer of Alpha picks a fiscal year, committee members get the last RECENT_MONTHS months.
-# The PDFs leave out the IBAN, members of the committee may not see each other's bank account.
+# The PDFs have no IBAN on them, members of the committee may not see each other's bank account.
 class GroupDeclarationsZip
   STATUSES = %w[approved partially_paid paid].freeze
   OVERVIEW_HEADERS = %w[Nr Bestand Datum Voornaam Achternaam Omschrijving Bedrag Status].freeze
@@ -40,7 +40,7 @@ class GroupDeclarationsZip
     buffer = Zip::OutputStream.write_buffer do |zip|
       declarations.each_with_index do |declaration, index|
         zip.put_next_entry(entry_name(declaration, index))
-        zip.write DeclarationPdf.new(declaration, include_iban: false).render
+        zip.write pdf_for(declaration)
       end
       zip.put_next_entry('overzicht.csv')
       zip.write overview
@@ -57,6 +57,26 @@ class GroupDeclarationsZip
   end
 
   private
+
+  # Rendering is slow for PDF receipts (ghostscript), so the PDF DeclarationPdfJob stored is used when there is one
+  def pdf_for(declaration)
+    stored_pdf(declaration) || DeclarationPdf.new(declaration).render
+  end
+
+  # Only a file at the current path: uploads from before the fiscal year folders still have the IBAN on them,
+  # and a changed purchase date moves the PDF (until the job has run it is rendered here instead)
+  def stored_pdf(declaration)
+    path = declaration.pdf_path
+    return unless NextcloudWebdav.configured? && path.present? && path == DeclarationPdf.new(declaration).nextcloud_path
+
+    nextcloud.download(path).presence
+  rescue NextcloudWebdav::Error, HTTP::Error
+    nil
+  end
+
+  def nextcloud
+    @nextcloud ||= NextcloudWebdav.from_config
+  end
 
   def overview
     CSV.generate do |csv|

@@ -9,10 +9,10 @@ class DeclarationPdf # rubocop:disable Metrics/ClassLength -- the whole layout o
   DETAILS_MAX_HEIGHT = 220
   REASON_MAX_HEIGHT = 400
 
-  # Without the IBAN for downloads by other members, e.g. GroupDeclarationsZip
-  def initialize(declaration, include_iban: true)
+  # There is no IBAN on it: committee members download each other's PDFs (GroupDeclarationsZip),
+  # so the file on Nextcloud can be used for that too
+  def initialize(declaration)
     @declaration = declaration
-    @include_iban = include_iban
   end
 
   # e.g. 2026-11-18_jan_de-vries_12_declaratie.pdf, based on the submission date so it never changes
@@ -26,6 +26,11 @@ class DeclarationPdf # rubocop:disable Metrics/ClassLength -- the whole layout o
   # A changed purchase date uploads the PDF again, and DeclarationPdfJob then removes the old file.
   def folder
     FiscalYear.folder(@declaration.purchase_date)
+  end
+
+  # Where DeclarationPdfJob stores it on Nextcloud
+  def nextcloud_path
+    File.join(Rails.application.config.x.nextcloud_declarations_path, folder, filename)
   end
 
   def render
@@ -72,16 +77,13 @@ class DeclarationPdf # rubocop:disable Metrics/ClassLength -- the whole layout o
   end
 
   def details
-    fields = {
+    {
       'Declaratienummer' => @declaration.id,
       'Naam' => user.full_name,
-      'IBAN' => iban,
       'Bedrag' => ActiveSupport::NumberHelper.number_to_currency(@declaration.amount, unit: '€', separator: ',',
                                                                                       delimiter: '.'),
       'Omschrijving' => @declaration.description
-    }
-    fields.delete('IBAN') unless @include_iban
-    fields.merge(optional_details, dates)
+    }.merge(optional_details, dates)
   end
 
   # Only shown when filled in
@@ -98,11 +100,6 @@ class DeclarationPdf # rubocop:disable Metrics/ClassLength -- the whole layout o
       'Goedgekeurd door' => @declaration.approved_by&.full_name,
       'Goedgekeurd op' => format_date(@declaration.approved_at)
     }
-  end
-
-  def iban
-    mandate = user.mandates.active.last
-    mandate ? "#{mandate.iban} t.n.v. #{mandate.iban_holder}" : 'geen actief mandaat'
   end
 
   def format_date(date)

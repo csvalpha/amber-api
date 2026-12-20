@@ -31,23 +31,21 @@ RSpec.describe DeclarationPdf do
     end
   end
 
+  describe '#nextcloud_path' do
+    it { expect(pdf.nextcloud_path).to eq "Declaraties/2026-2027/#{pdf.filename}" }
+  end
+
   describe '#render' do
     it { expect(pdf.render).to start_with '%PDF' }
     it { expect(page_count).to eq 1 }
     it { expect(text).to include 'Jan de Vries', '€ 12,50', 'Boodschappen borrel', '01-11-2026' }
     it { expect(text).to include 'Bon ontbreekt', declaration.missing_receipt_reason }
-    it { expect(text).to include 'geen actief mandaat' }
 
     context 'when the user has a mandate' do
       let!(:mandate) { create(:mandate, user:) }
 
-      it { expect(text).to include mandate.iban }
-
-      context 'when without the IBAN' do
-        subject(:pdf) { described_class.new(declaration, include_iban: false) }
-
-        it { expect(text).not_to include mandate.iban, 'IBAN' }
-        it { expect(text).to include 'Jan de Vries', '€ 12,50' }
+      it 'leaves out the IBAN, other committee members download it too' do
+        expect(text).not_to include mandate.iban, 'IBAN'
       end
     end
 

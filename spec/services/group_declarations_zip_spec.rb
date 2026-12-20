@@ -86,6 +86,50 @@ RSpec.describe GroupDeclarationsZip do
       expect(overview[2]).to include "'=1+1"
     end
 
+    context 'when the PDFs are stored on Nextcloud' do
+      let(:base_url) { 'https://cloud.example.com/remote.php/dav/files/questor' }
+      let(:stored_path) { DeclarationPdf.new(later).nextcloud_path }
+      let!(:download) do
+        stub_request(:get, "#{base_url}/#{stored_path}").to_return(status: 200, body: '%PDF stored')
+      end
+
+      before do
+        allow(Rails.application.config.x).to receive_messages(nextcloud_url: 'https://cloud.example.com',
+                                                              nextcloud_declarations_user: 'questor',
+                                                              nextcloud_declarations_password: 'secret')
+        later.update_column(:pdf_path, stored_path) # rubocop:disable Rails/SkipsModelValidations
+      end
+
+      it 'uses the stored PDF instead of rendering it again' do
+        expect(entries['002_2026-03-14_jan_taart_12,50.pdf']).to eq '%PDF stored'
+      end
+
+      it 'downloads each stored PDF once' do
+        entries
+        expect(download).to have_been_requested.once
+      end
+
+      it 'renders a PDF that is not stored' do
+        expect(entries['001_2025-09-01_anne-marie_statiegeld_-4,00.pdf']).to start_with '%PDF-'
+      end
+
+      context 'when it was stored in the old folder' do
+        let(:old_path) { "Declaraties/2026/#{DeclarationPdf.new(later).filename}" }
+
+        before { later.update_column(:pdf_path, old_path) } # rubocop:disable Rails/SkipsModelValidations
+
+        it 'renders it again, the old upload still has the IBAN' do
+          expect(entries['002_2026-03-14_jan_taart_12,50.pdf']).to start_with '%PDF-'
+        end
+      end
+
+      context 'when it can not be downloaded' do
+        before { stub_request(:get, "#{base_url}/#{stored_path}").to_return(status: 500) }
+
+        it { expect(entries['002_2026-03-14_jan_taart_12,50.pdf']).to start_with '%PDF-' }
+      end
+    end
+
     context 'when there are no declarations' do
       subject(:zip) { described_class.fiscal_year(group, 2020) }
 
