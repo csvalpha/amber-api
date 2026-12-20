@@ -32,6 +32,11 @@ class NextcloudWebdav
     request(:put, path, body: content)
   end
 
+  # The content of a file, e.g. a stored declaration PDF
+  def download(path)
+    request(:get, path).body.to_s
+  end
+
   def delete(path)
     request(:delete, path, allowed_codes: [404])
   end

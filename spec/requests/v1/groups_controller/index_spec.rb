@@ -27,7 +27,7 @@ describe V1::GroupsController do
         it {
           expect(json['data'][0]['attributes'].keys).to match_array(
             %w[name description description_camofied kind recognized_at_gma rejected_at_gma
-               administrative avatar_thumb_url avatar_url created_at updated_at]
+               administrative declarations_allowed avatar_thumb_url avatar_url created_at updated_at]
           )
         }
       end

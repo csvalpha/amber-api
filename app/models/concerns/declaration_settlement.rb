@@ -23,18 +23,15 @@ module DeclarationSettlement
     !finalized? && self.class.current == self
   end
 
-  # A user is credited at most the amount they owe on this collection, the rest carries over
+  # A negative declaration (the member owes Alpha) is charged in full and adds to what that member owes.
+  # A positive one is credited at most the amount the member owes on this collection, the rest carries over.
   def pending_declaration_credits
     return [] unless current?
 
     budgets = transactions.where(declaration_id: nil).group(:user_id).sum(:amount)
-    Declaration.settleable.order(:approved_at, :id).filter_map do |declaration|
-      credit = [declaration.open_amount, budgets.fetch(declaration.user_id, 0)].min
-      next unless credit.positive?
-
-      budgets[declaration.user_id] -= credit
-      { declaration:, amount: credit }
-    end
+    charges, refunds = Declaration.settleable.order(:approved_at, :id).partition { |d| d.open_amount.negative? }
+    charges.map { |charge| charge_credit(charge, budgets) } +
+      refunds.filter_map { |refund| refund_credit(refund, budgets) }
   end
 
   # The row lock (which also reloads the record) makes a concurrent second finalize wait
@@ -47,7 +44,7 @@ module DeclarationSettlement
         return false
       end
 
-      settle_declarations!(pending_declaration_credits)
+      settle!
       raise ActiveRecord::Rollback unless sepa_valid?
 
       update!(finalized_at: Time.zone.now)
@@ -57,6 +54,25 @@ module DeclarationSettlement
 
   private
 
+  # Declarations first, so the cap (CollectionCap) applies to what members still owe after them
+  def settle!
+    settle_declarations!(pending_declaration_credits)
+    carry_over_above_cap!
+  end
+
+  def charge_credit(declaration, budgets)
+    budgets[declaration.user_id] = budgets.fetch(declaration.user_id, 0) - declaration.open_amount
+    { declaration:, amount: declaration.open_amount }
+  end
+
+  def refund_credit(declaration, budgets)
+    credit = [declaration.open_amount, budgets.fetch(declaration.user_id, 0)].min
+    return unless credit.positive?
+
+    budgets[declaration.user_id] -= credit
+    { declaration:, amount: credit }
+  end
+
   def settle_declarations!(credits)
     credits.each do |credit|
       declaration = credit[:declaration]
@@ -64,8 +80,9 @@ module DeclarationSettlement
       declaration.lock!
       next unless declaration.settleable? && declaration.include_in_next_collection
 
-      amount = [credit[:amount], declaration.open_amount].min
-      settle_declaration!(declaration, amount) if amount.positive?
+      # Never more than is still open, on either side of zero
+      amount = credit[:amount].clamp(*[0, declaration.open_amount].minmax)
+      settle_declaration!(declaration, amount) if amount.nonzero?
     end
   end
 
