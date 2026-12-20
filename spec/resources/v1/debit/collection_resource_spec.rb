@@ -10,6 +10,17 @@ RSpec.describe V1::Debit::CollectionResource, type: :resource do
     it { expect(described_class.creatable_fields(context)).to match_array(%i[name date import_file max_user_amount]) }
   end
 
+  describe '#sortable_fields' do
+    subject(:sortable_fields) { described_class.sortable_fields(context) }
+
+    it { expect(sortable_fields).to include(:name, :date, :max_user_amount) }
+
+    it do
+      expect(sortable_fields).not_to include(:import_total, :capped_total, :carry_over_total, :sepa_file_count,
+                                             :pending_declaration_credits, :import_file)
+    end
+  end
+
   describe '#fetchable_fields' do
     it { expect(resource.fetchable_fields).to include(:finalized_at, :pending_declaration_credits) }
     it { expect(resource.fetchable_fields).not_to include(:import_file) }

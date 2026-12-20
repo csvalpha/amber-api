@@ -62,6 +62,11 @@ class V1::Debit::CollectionResource < V1::ApplicationResource
     %i[name]
   end
 
+  # Only columns can be sorted on, the computed fields would make the query fail
+  def self.sortable_fields(context)
+    super - CAP_SUMMARY_FIELDS - %i[pending_declaration_credits import_file]
+  end
+
   before_create do
     @model.author_id = current_user.id
   end
