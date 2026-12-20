@@ -50,6 +50,40 @@ RSpec.describe GroupPolicy, type: :policy do
     end
   end
 
+  permissions :declarations? do
+    let(:group) { create(:group, declarations_allowed: true) }
+    let(:user) { create(:user) }
+
+    describe 'when user is not a member' do
+      it { expect(policy).not_to permit(user, group) }
+    end
+
+    describe 'when user is a member' do
+      before { create(:membership, user:, group:) }
+
+      it { expect(policy).to permit(user, group) }
+
+      describe 'when the group does not allow declarations' do
+        let(:group) { create(:group) }
+
+        it { expect(policy).not_to permit(user, group) }
+      end
+    end
+
+    describe 'when user is no longer a member' do
+      before { create(:membership, user:, group:, end_date: Date.yesterday) }
+
+      it { expect(policy).not_to permit(user, group) }
+    end
+
+    describe 'when with permission' do
+      let(:user) { create(:user, user_permission_list: ['declaration.read']) }
+      let(:group) { create(:group) }
+
+      it { expect(policy).to permit(user, group) }
+    end
+  end
+
   describe '#create_with_permissions?' do
     it { expect(policy.new(nil, nil).create_with_permissions?(nil)).to be true }
   end
