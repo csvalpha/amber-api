@@ -60,15 +60,21 @@ RSpec.describe GroupDeclarationsZip do
   end
 
   describe '#render' do
-    it 'numbers the PDFs on purchase date with the date, first name and amount' do
-      expect(entries.keys).to eq %w[1_2025-09-01_anne-marie_-4,00.pdf 2_2026-03-14_jan_12,50.pdf overzicht.csv]
+    it 'numbers the PDFs on purchase date with the date, first name, description and amount' do
+      expect(entries.keys).to eq %w[001_2025-09-01_anne-marie_statiegeld_-4,00.pdf
+                                    002_2026-03-14_jan_taart_12,50.pdf overzicht.csv]
     end
 
-    it { expect(entries['2_2026-03-14_jan_12,50.pdf']).to start_with '%PDF' }
+    it 'shortens a long description in the name' do
+      later.description = 'Boodschappen voor de borrel van de barcie in december'
+      expect(zip.entry_name(later, 1)).to eq '002_2026-03-14_jan_boodschappen-voor-de-borrel-van-de-barci_12,50.pdf'
+    end
+
+    it { expect(entries['002_2026-03-14_jan_taart_12,50.pdf']).to start_with '%PDF' }
 
     it 'lists the declarations in the overview' do
-      expect(overview[1]).to eq ['1', '1_2025-09-01_anne-marie_-4,00.pdf', '2025-09-01', 'Anne Marie', 'Bakker',
-                                 'Statiegeld', '-4,00', 'paid']
+      expect(overview[1]).to eq ['1', '001_2025-09-01_anne-marie_statiegeld_-4,00.pdf', '2025-09-01', 'Anne Marie',
+                                 'Bakker', 'Statiegeld', '-4,00', 'paid']
     end
 
     it { expect(overview.first).to eq described_class::OVERVIEW_HEADERS }

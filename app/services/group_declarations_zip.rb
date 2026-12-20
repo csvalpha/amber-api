@@ -48,11 +48,12 @@ class GroupDeclarationsZip
     buffer.string
   end
 
-  # e.g. 1_2026-03-14_jan_12,50.pdf
+  # e.g. 001_2026-03-14_jan_taart-voor-de-borrel_12,50.pdf (the description shortened, it can be 255 characters)
   def entry_name(declaration, index)
-    number = index + 1
+    number = (index + 1).to_s.rjust(3, '0')
+    description = declaration.description.parameterize.truncate(40, omission: '').delete_suffix('-')
     "#{number}_#{declaration.purchase_date.iso8601}_#{declaration.user.first_name.parameterize}_" \
-      "#{format_amount(declaration.amount)}.pdf"
+      "#{description}_#{format_amount(declaration.amount)}.pdf"
   end
 
   private
