@@ -25,6 +25,7 @@ describe V2::DeclarationsController do
       end
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.reload.status }.to('rejected')) }
       it { expect { request }.to(change { record.reload.rejection_reason }.to(rejection_reason)) }
       it { expect { request }.to have_enqueued_mail(DeclarationMailer, :rejected_email) }

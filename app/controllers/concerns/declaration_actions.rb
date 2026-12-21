@@ -4,7 +4,7 @@ module DeclarationActions
   extend ActiveSupport::Concern
 
   included do
-    before_action :set_model, only: %i[approve reject mark_manually_paid receipt pdf]
+    before_action :set_model, only: %i[approve reject mark_manually_paid book receipt pdf]
   end
 
   # The decision is taken under a row lock (with_lock reloads the record), so two concurrent
@@ -38,6 +38,16 @@ module DeclarationActions
       @model.mark_manually_paid!(current_user)
     end
     return render_model_errors(@model) unless paid
+
+    head :no_content
+  end
+
+  def book
+    booked = @model.with_lock do
+      authorize @model
+      @model.book!(params[:booking_number], current_user)
+    end
+    return render_model_errors(@model) unless booked
 
     head :no_content
   end

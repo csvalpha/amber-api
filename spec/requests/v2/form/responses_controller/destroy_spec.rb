@@ -28,9 +28,11 @@ describe V2::Form::ResponsesController do
       include_context 'when authenticated' do
         let(:user) { create(:user, user_permission_list: []) }
       end
+
       let(:record) { create(:response, form:, user:) }
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.class.count }.by(-1)) }
 
       context 'when destroy someone elses record' do
@@ -47,6 +49,7 @@ describe V2::Form::ResponsesController do
         end
 
         it_behaves_like '422 Unprocessable Content'
+
         it { expect { request }.not_to(change { record.class.count }) }
       end
     end

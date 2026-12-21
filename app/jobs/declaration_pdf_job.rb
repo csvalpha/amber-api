@@ -16,7 +16,7 @@ class DeclarationPdfJob < ApplicationJob
 
   def upload(declaration)
     pdf = DeclarationPdf.new(declaration)
-    path = File.join(Rails.application.config.x.nextcloud_declarations_path, pdf.folder, pdf.filename)
+    path = pdf.nextcloud_path
     client = NextcloudWebdav.from_config
 
     client.upload(path, pdf.render)

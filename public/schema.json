@@ -625,6 +625,36 @@
           "writable": false,
           "description": null
         },
+        "max_user_amount": {
+          "type": "big_decimal",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "import_total": {
+          "type": "big_decimal",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "capped_total": {
+          "type": "big_decimal",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "carry_over_total": {
+          "type": "big_decimal",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "sepa_file_count": {
+          "type": "integer",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
         "pending_declaration_credits": {
           "type": "array",
           "readable": true,
@@ -639,7 +669,8 @@
         "updated_at": {},
         "name": {},
         "date": {},
-        "finalized_at": {}
+        "finalized_at": {},
+        "max_user_amount": {}
       },
       "filters": {
         "id": {
@@ -1016,6 +1047,18 @@
           "writable": true,
           "description": null
         },
+        "remarks": {
+          "type": "string",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
+        "paid_by_alpha": {
+          "type": "boolean",
+          "readable": true,
+          "writable": true,
+          "description": null
+        },
         "status": {
           "type": "string",
           "readable": true,
@@ -1075,6 +1118,30 @@
           "readable": true,
           "writable": false,
           "description": null
+        },
+        "booking_number": {
+          "type": "string",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "booked_at": {
+          "type": "datetime",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
+        "user_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": "guarded",
+          "description": null
+        },
+        "group_id": {
+          "type": "integer",
+          "readable": false,
+          "writable": true,
+          "description": null
         }
       },
       "extra_attributes": {},
@@ -1086,13 +1153,21 @@
         "description": {},
         "purchase_date": {},
         "missing_receipt_reason": {},
+        "remarks": {},
+        "paid_by_alpha": {},
         "status": {},
         "rejection_reason": {},
         "include_in_next_collection": {},
         "approved_at": {},
         "pdf_uploaded_at": {},
         "manually_paid_amount": {},
-        "manually_paid_at": {}
+        "manually_paid_at": {},
+        "booking_number": {
+          "guard": true
+        },
+        "booked_at": {
+          "guard": true
+        }
       },
       "filters": {
         "id": {
@@ -1139,6 +1214,17 @@
             "lte"
           ]
         },
+        "group_id": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
+          ]
+        },
         "search": {
           "type": "string",
           "operators": [
@@ -1152,6 +1238,25 @@
             "not_suffix",
             "match",
             "not_match"
+          ],
+          "single": true
+        },
+        "booked": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "fiscal_year": {
+          "type": "integer",
+          "operators": [
+            "eq",
+            "not_eq",
+            "gt",
+            "gte",
+            "lt",
+            "lte"
           ],
           "single": true
         }
@@ -1173,6 +1278,19 @@
           "type": "belongs_to",
           "description": null,
           "resource": "V2::UserResource",
+          "linkage": true
+        },
+        "booked_by": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::UserResource",
+          "guard": true,
+          "linkage": true
+        },
+        "group": {
+          "type": "belongs_to",
+          "description": null,
+          "resource": "V2::GroupResource",
           "linkage": true
         },
         "transactions": {
@@ -2338,6 +2456,12 @@
           "writable": "guarded",
           "description": null
         },
+        "declarations_allowed": {
+          "type": "boolean",
+          "readable": "guarded",
+          "writable": "guarded",
+          "description": null
+        },
         "avatar": {
           "type": "string",
           "readable": false,
@@ -2373,7 +2497,8 @@
         "kind": {},
         "recognized_at_gma": {},
         "rejected_at_gma": {},
-        "administrative": {}
+        "administrative": {},
+        "declarations_allowed": {}
       },
       "filters": {
         "id": {
@@ -2426,6 +2551,13 @@
           "single": true
         },
         "administrative": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "declarations_allowed": {
           "type": "boolean",
           "operators": [
             "eq"
@@ -4053,6 +4185,12 @@
           "writable": "guarded",
           "description": null
         },
+        "outstanding_amount": {
+          "type": "big_decimal",
+          "readable": "guarded",
+          "writable": false,
+          "description": null
+        },
         "email": {
           "type": "string",
           "readable": "guarded",
@@ -4177,6 +4315,13 @@
           "single": true
         },
         "me": {
+          "type": "boolean",
+          "operators": [
+            "eq"
+          ],
+          "single": true
+        },
+        "outstanding": {
           "type": "boolean",
           "operators": [
             "eq"

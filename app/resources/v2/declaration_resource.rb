@@ -8,6 +8,8 @@ class V2::DeclarationResource < V2::ApplicationResource
     @object.receipt.present?
   end
   attribute :missing_receipt_reason, :string
+  attribute :remarks, :string
+  flag_attribute :paid_by_alpha
   attribute :status, :string, writable: false, filterable: true
   attribute :rejection_reason, :string, writable: false
   attribute :include_in_next_collection, :boolean, writable: :treasurer_update?, filterable: true
@@ -21,16 +23,48 @@ class V2::DeclarationResource < V2::ApplicationResource
   end
   attribute :manually_paid_amount, :big_decimal, writable: false
   attribute :manually_paid_at, :datetime, writable: false
-  attribute :user_id, :integer, only: [:filterable]
+  # The booking is for the treasurer's administration, members do not see it
+  attribute :booking_number, :string, readable: :booking_visible?, sortable: :booking_visible?, writable: false
+  attribute :booked_at, :datetime, readable: :booking_visible?, sortable: :booking_visible?, writable: false
+  # The treasurer can declare for another member (e.g. someone who can not log in),
+  # the member of a declaration never changes afterwards
+  attribute :user_id, :integer, only: %i[writable filterable], writable: :treasurer_create?
+  attribute :group_id, :integer, only: %i[writable filterable]
 
   belongs_to :user
   belongs_to :approved_by, resource: V2::UserResource
   belongs_to :manually_paid_by, resource: V2::UserResource
+  belongs_to :booked_by, resource: V2::UserResource, readable: :booking_visible?
+  belongs_to :group
   has_many :transactions, resource: V2::Debit::TransactionResource
 
-  searchable :description
+  # The treasurer can also find a declaration by its booking number, members do not see it
+  filter :search, :string, single: true do
+    eq do |scope, value|
+      fields = %i[description]
+      fields << :booking_number if booking_visible?
+      V2::ApplicationResource.search(scope, fields, value)
+    end
+  end
 
-  sets_author :user
+  # e.g. filter[booked]=false for the declarations the treasurer still has to book
+  # Members do not see the booking, so for them the filter changes nothing
+  filter :booked, :boolean, single: true do
+    eq do |scope, booked|
+      next scope unless booking_visible?
+
+      booked ? scope.where.not(booked_at: nil) : scope.where(booked_at: nil)
+    end
+  end
+
+  # e.g. filter[fiscal_year]=2025 for 1 August 2025 up to and including 31 July 2026
+  filter :fiscal_year, :integer, single: true do
+    eq { |scope, year| scope.in_fiscal_year(year) }
+  end
+
+  before_save(only: [:create]) do |declaration|
+    declaration.user ||= current_user
+  end
 
   after_destroy do |declaration|
     unless declaration.user_id == current_user.id
@@ -39,8 +73,30 @@ class V2::DeclarationResource < V2::ApplicationResource
     end
   end
 
+  # pdf_filename (of approved declarations) contains the name of the member, so those members are loaded at once
+  def resolve(scope)
+    super.tap do |declarations|
+      approved = declarations.select(&:approved_at)
+      ActiveRecord::Associations::Preloader.new(records: approved, associations: :user).call if approved.many?
+    end
+  end
+
+  def booking_visible?
+    current_user&.permission?(:read, Declaration) || false
+  end
+
+  def treasurer_create?(declaration)
+    declaration.new_record? && treasurer?
+  end
+
   # Only the treasurer decides whether an existing declaration goes into the next collection
   def treasurer_update?(declaration)
-    declaration.persisted? && current_user&.permission?(:update, Declaration)
+    declaration.persisted? && treasurer?
+  end
+
+  private
+
+  def treasurer?
+    current_user&.permission?(:update, Declaration) || false
   end
 end

@@ -2,6 +2,7 @@ shared_examples 'a creatable model with group' do
   include_context 'when authenticated' do
     let(:user) { create(:user, user_permission_list: [record_permission]) }
   end
+
   let(:request) do
     post(record_url,
          data: {

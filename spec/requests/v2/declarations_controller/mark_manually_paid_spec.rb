@@ -24,6 +24,7 @@ describe V2::DeclarationsController do
       end
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.reload.status }.to('paid')) }
       it { expect { request }.to(change { record.reload.manually_paid_by }.to(user)) }
 

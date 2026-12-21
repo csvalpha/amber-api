@@ -5,6 +5,11 @@ module BulletGraphitiSideloads
   def associate(parent, child, association_name, association_type)
     super.tap { Bullet::Detector::NPlusOneQuery.add_inversed_object(parent, association_name) }
   end
+
+  # Also called with no children, e.g. for a parent whose belongs_to foreign key is nil
+  def associate_all(parent, children, association_name, association_type)
+    super.tap { Bullet::Detector::NPlusOneQuery.add_inversed_object(parent, association_name) }
+  end
 end
 
 Graphiti::Adapters::ActiveRecord.prepend(BulletGraphitiSideloads)

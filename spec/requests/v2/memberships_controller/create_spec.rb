@@ -54,6 +54,7 @@ describe V2::MembershipsController do
       subject(:request) { valid_request }
 
       it_behaves_like '201 Created'
+
       it 'contains a default start-date' do
         expect(json['data']['attributes']['start_date']).not_to be_nil
       end

@@ -20,6 +20,7 @@ describe V1::PhotosController do
       before { create(:photo_comment, photo: create(:photo, photo_album: public_record)) }
 
       it_behaves_like '200 OK'
+
       it { expect(json['included']).to be_blank }
     end
   end

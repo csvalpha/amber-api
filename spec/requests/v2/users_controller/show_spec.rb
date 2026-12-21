@@ -111,6 +111,7 @@ describe V2::UsersController do
       end
 
       it_behaves_like '200 OK'
+
       it {
         expect(json['data']['attributes'].keys).to include(*authenticated_attributes)
       }

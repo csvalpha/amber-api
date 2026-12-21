@@ -37,6 +37,7 @@ describe V2::PollsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids).to contain_exactly(new_records.second.id, new_records.last.id) }
     end
   end

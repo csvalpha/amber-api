@@ -1,5 +1,8 @@
 class V2::GroupsController < V2::ApplicationController
-  before_action :set_model, only: %i[export]
+  include GroupActions
+
+  # Declaring set_model again replaces the callback of GroupActions, so it lists its actions too
+  before_action :set_model, only: %i[export declarations]
 
   # CSV of the active members, with the requested user attributes the current user may read
   def export

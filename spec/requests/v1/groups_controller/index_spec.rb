@@ -16,16 +16,18 @@ describe V1::GroupsController do
         include_context 'when authenticated' do
           let(:user) { create(:user, user_permission_list: [record_permission]) }
         end
+
         before do
           records
           request
         end
 
         it_behaves_like '200 OK'
+
         it {
           expect(json['data'][0]['attributes'].keys).to match_array(
             %w[name description description_camofied kind recognized_at_gma rejected_at_gma
-               administrative avatar_thumb_url avatar_url created_at updated_at]
+               administrative declarations_allowed avatar_thumb_url avatar_url created_at updated_at]
           )
         }
       end
@@ -50,6 +52,7 @@ describe V1::GroupsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids).to match_array(expected_ids) }
       it { expect(json_object_ids.count).to equal(1) }
       it { expect(json_object_ids).to include(administrative_group.id) }

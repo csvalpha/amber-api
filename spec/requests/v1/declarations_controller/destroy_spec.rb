@@ -16,6 +16,7 @@ describe V1::DeclarationsController do
       let(:request) { delete(record_url) }
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.not_to have_enqueued_mail(DeclarationMailer, :deleted_email) }
 
       context 'when the declaration is approved' do

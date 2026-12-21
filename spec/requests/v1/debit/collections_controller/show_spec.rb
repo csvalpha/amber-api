@@ -7,5 +7,31 @@ describe V1::Debit::CollectionsController do
     let(:record_permission) { 'debit/collection.read' }
 
     it_behaves_like 'a permissible model'
+
+    describe 'cap summary' do
+      let(:request) { get(record_url) }
+      let(:cap_fields) { %w[import_total capped_total carry_over_total sepa_file_count] }
+
+      before { create(:transaction, collection: record, amount: 250) }
+
+      context 'when with update permission' do
+        include_context 'when authenticated' do
+          let(:user) { create(:user, user_permission_list: %w[debit/collection.read debit/collection.update]) }
+        end
+
+        it { expect(json['data']['attributes']).to include(*cap_fields) }
+        it { expect(json['data']['attributes']['capped_total']).to eq '200.0' }
+        it { expect(json['data']['attributes']['max_user_amount']).to eq '200.0' }
+      end
+
+      context 'when only with read permission' do
+        include_context 'when authenticated' do
+          let(:user) { create(:user, user_permission_list: [record_permission]) }
+        end
+
+        it { expect(json['data']['attributes'].keys & cap_fields).to be_empty }
+        it { expect(json['data']['attributes']).to include('max_user_amount') }
+      end
+    end
   end
 end

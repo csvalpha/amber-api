@@ -11,6 +11,7 @@ describe V1::UsersController do
     describe 'when archiving user' do
       context 'when not authenticated' do
         it_behaves_like '401 Unauthorized'
+
         it { expect { request }.not_to have_enqueued_job(UserArchiveJob) }
       end
 
@@ -18,6 +19,7 @@ describe V1::UsersController do
         include_context 'when authenticated'
 
         it_behaves_like '403 Forbidden'
+
         it { expect { request }.not_to have_enqueued_job(UserArchiveJob) }
 
         context 'when with permission' do
@@ -26,6 +28,7 @@ describe V1::UsersController do
           end
 
           it_behaves_like '204 No Content'
+
           it { expect { request }.to have_enqueued_job(UserArchiveJob).with(record.id) }
         end
 
@@ -35,6 +38,7 @@ describe V1::UsersController do
           end
 
           it_behaves_like '204 No Content'
+
           it { expect { request }.to have_enqueued_job(UserArchiveJob).with(record.id) }
         end
       end

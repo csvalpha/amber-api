@@ -16,16 +16,18 @@ describe V2::GroupsController do
         include_context 'when authenticated' do
           let(:user) { create(:user, user_permission_list: [record_permission]) }
         end
+
         before do
           records
           request
         end
 
         it_behaves_like '200 OK'
+
         it {
           expect(json['data'][0]['attributes'].keys).to match_array(
             %w[name description description_camofied kind recognized_at_gma rejected_at_gma
-               administrative avatar_thumb_url avatar_url created_at updated_at]
+               administrative declarations_allowed avatar_thumb_url avatar_url created_at updated_at]
           )
         }
       end
@@ -50,11 +52,35 @@ describe V2::GroupsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids).to match_array(expected_ids) }
       it { expect(json_object_ids.count).to equal(1) }
       it { expect(json_object_ids).to include(administrative_group.id) }
       it { expect(json_object_ids).not_to include(records[0].id) }
       it { expect(json_object_ids).not_to include(records[1].id) }
+    end
+
+    describe 'filter declarations_allowed' do
+      include_context 'when authenticated' do
+        let(:user) { create(:user, user_permission_list: [record_permission]) }
+      end
+
+      let(:allowed) { create(:group, declarations_allowed: true) }
+
+      before { allowed && records }
+
+      context 'when true' do
+        let(:request) { get("#{record_url}?filter[declarations_allowed]=true") }
+
+        it { expect(json_object_ids).to contain_exactly(allowed.id) }
+        it { expect(json['data'].first['attributes']['declarations_allowed']).to be true }
+      end
+
+      context 'when false' do
+        let(:request) { get("#{record_url}?filter[declarations_allowed]=false") }
+
+        it { expect(json_object_ids).to match_array(records.map(&:id)) }
+      end
     end
 
     describe 'sorting on administrative' do

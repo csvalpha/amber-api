@@ -40,6 +40,8 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
   attribute :ical_secret_key, :string, readable: :me?, writable: false, sortable: false
   attribute :ical_categories, :array_of_strings, readable: :me?, writable: :me?, sortable: false
   attribute :password, :string, only: [:writable], writable: :me?
+  # What a member still owes from a previous collection, financial data: themselves or debit/transaction.read
+  attribute :outstanding_amount, :big_decimal, only: [:readable], readable: :me_or_transaction_reader?
 
   # Personal details
   attribute :email, :string, readable: :email_or_birthday_readable?, sortable: false
@@ -69,6 +71,17 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
 
   filter :me, :boolean do
     eq { |scope, value| value ? scope.where(id: context.current_user&.id) : scope }
+  end
+
+  # e.g. filter[outstanding]=true: members who still owe something from a previous collection
+  # Who owes something is financial data: without debit/transaction.read only yourself
+  filter :outstanding, :boolean, single: true do
+    eq do |scope, value|
+      next scope unless value
+
+      scope = scope.where(id: current_user&.id) unless current_user&.permission?(:read, Debit::Transaction)
+      scope.where(id: Debit::Transaction.carry_over_outstanding.select(:user_id))
+    end
   end
 
   # Active members of the group with this name, e.g. filter[group]=Leden
@@ -109,6 +122,10 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
 
   def me_or_reader?(user)
     me?(user) || current_user&.permission?(:read, User)
+  end
+
+  def me_or_transaction_reader?(user)
+    me?(user) || current_user&.permission?(:read, Debit::Transaction) || false
   end
 
   def details_readable?(user)

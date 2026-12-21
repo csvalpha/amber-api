@@ -8,6 +8,7 @@ class V1::Debit::TransactionResource < V1::ApplicationResource
 
   filter :collection
   filter :declaration
+  filter :user
 
   def self.creatable_fields(_context)
     %i[user collection description amount]

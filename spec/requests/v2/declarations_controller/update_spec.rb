@@ -23,6 +23,7 @@ describe V2::DeclarationsController do
       end
 
       it_behaves_like '200 OK'
+
       it { expect { request }.to(change { record.reload.description }.to('Nieuwe omschrijving')) }
 
       context 'when the declaration is approved' do
@@ -35,6 +36,31 @@ describe V2::DeclarationsController do
         let(:attributes) { { include_in_next_collection: true } }
 
         it { expect { request }.not_to(change { record.reload.include_in_next_collection }) }
+      end
+
+      context 'when changing the committee' do
+        let(:group) { create(:group, declarations_allowed: true) }
+        let(:record) { create(:declaration, group: create(:group, declarations_allowed: true)) }
+        let(:request) do
+          put(record_url, data: { id: record.id, type: 'declarations', attributes:,
+                                  relationships: { group: { data: { id: group.id, type: 'groups' } } } })
+        end
+
+        it_behaves_like '200 OK'
+
+        it { expect { request }.to(change { record.reload.group }.to(group)) }
+      end
+
+      context 'when removing the committee' do
+        let(:record) { create(:declaration, group: create(:group, declarations_allowed: true)) }
+        let(:request) do
+          put(record_url, data: { id: record.id, type: 'declarations', attributes:,
+                                  relationships: { group: { data: nil } } })
+        end
+
+        it_behaves_like '200 OK'
+
+        it { expect { request }.to(change { record.reload.group }.to(nil)) }
       end
     end
 
@@ -49,7 +75,17 @@ describe V2::DeclarationsController do
         before { record }
 
         it_behaves_like '200 OK'
+
         it { expect { request }.to have_enqueued_job(DeclarationPdfJob) }
+      end
+
+      context 'when moving the declaration to another member' do
+        let(:request) do
+          put(record_url, data: { id: record.id, type: 'declarations', attributes:,
+                                  relationships: { user: { data: { id: create(:user).id, type: 'users' } } } })
+        end
+
+        it { expect { request }.not_to(change { record.reload.user }) }
       end
 
       context 'when toggling include in next collection' do
@@ -57,6 +93,7 @@ describe V2::DeclarationsController do
         let(:attributes) { { include_in_next_collection: false } }
 
         it_behaves_like '200 OK'
+
         it { expect { request }.to(change { record.reload.include_in_next_collection }.to(false)) }
       end
 

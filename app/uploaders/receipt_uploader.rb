@@ -43,7 +43,7 @@ class ReceiptUploader < ApplicationUploader
   end
 
   # The image bomb check only applies to images, a PDF receipt has no pixel dimensions.
-  # The rendered size of a PDF is bounded when it is rasterized, see DeclarationPdf#rasterize_first_page.
+  # The rendered size of a PDF is bounded when it is rasterized, see PdfRasterizer.
   def protect_from_image_bomb!(new_file)
     return super unless pdf?(new_file)
     return if pdf_signature?(new_file)

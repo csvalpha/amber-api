@@ -38,7 +38,8 @@ RSpec.describe V2::UserResource, type: :graphiti_resource do
   end
 
   describe 'filter upcoming_birthdays' do
-    let(:current_user) { create(:user) }
+    # Outside the window, a random birthday would sometimes list the current user (who sees themselves)
+    let(:current_user) { create(:user, birthday: 3.months.from_now - 20.years) }
     let!(:shared) { create(:user, birthday: 1.day.from_now - 20.years, user_details_sharing_preference: 'all_users') }
 
     before do

@@ -8,6 +8,8 @@ class V2::GroupResource < V2::ApplicationResource
   attribute :recognized_at_gma, :string, readable: :signed_in?, writable: :manage_groups?
   attribute :rejected_at_gma, :string, readable: :signed_in?, writable: :manage_groups?
   flag_attribute :administrative, readable: :signed_in?, writable: :manage_groups?
+  # Only groups the treasurer marked can be chosen as the committee of a declaration
+  flag_attribute :declarations_allowed, readable: :signed_in?, writable: :manage_groups?
   attribute :avatar, :string, only: [:writable]
   attribute :avatar_url, :string, only: [:readable] do
     @object.avatar.url
@@ -33,6 +35,10 @@ class V2::GroupResource < V2::ApplicationResource
 
   filter :administrative, :boolean do
     eq { |scope, value| value ? scope.administrative : scope.where(administrative_at: nil) }
+  end
+
+  filter :declarations_allowed, :boolean do
+    eq { |scope, value| value ? scope.declarations_allowed : scope.where(declarations_allowed_at: nil) }
   end
 
   # The groups a user is currently a member of (User#active_groups)

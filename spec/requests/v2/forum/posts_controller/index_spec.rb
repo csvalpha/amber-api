@@ -15,6 +15,7 @@ describe V2::Forum::PostsController do
       include_context 'when authenticated' do
         let(:user) { create(:user, user_permission_list: [record_permission]) }
       end
+
       context 'when filtering on thread' do
         subject(:request) do
           get("#{record_url}?filter[thread_id]=#{records.first.thread_id},#{records.second.thread_id}")

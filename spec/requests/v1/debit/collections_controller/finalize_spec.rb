@@ -30,6 +30,7 @@ describe V1::Debit::CollectionsController do
       end
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.reload.finalized_at }.from(nil)) }
       it { expect { request }.to(change { declaration.reload.status }.to('paid')) }
       it { expect { request }.to(change { record.transactions.count }.by(1)) }
@@ -44,6 +45,7 @@ describe V1::Debit::CollectionsController do
         before { create(:transaction, collection: record) } # user without mandate
 
         it_behaves_like '422 Unprocessable Content'
+
         it { expect { request }.not_to(change { declaration.reload.status }) }
         it { expect { request }.not_to(change { record.reload.finalized_at }) }
         it { expect { request }.not_to(change { record.transactions.count }) }
@@ -57,6 +59,7 @@ describe V1::Debit::CollectionsController do
         end
 
         it_behaves_like '422 Unprocessable Content'
+
         it { expect { request }.not_to(change { record.reload.finalized_at }) }
         it { expect { request }.not_to(change { declaration.reload.status }) }
       end

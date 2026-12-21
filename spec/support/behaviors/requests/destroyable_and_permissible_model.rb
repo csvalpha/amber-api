@@ -3,6 +3,7 @@ shared_examples 'a destroyable and permissible model' do
 
   context 'when not authenticated' do
     it_behaves_like '401 Unauthorized'
+
     it { expect { request }.not_to(change { record.class.count }) }
   end
 
@@ -10,6 +11,7 @@ shared_examples 'a destroyable and permissible model' do
     include_context 'when authenticated'
 
     it_behaves_like '403 Forbidden'
+
     it { expect { request }.not_to(change { record.class.count }) }
 
     context 'when with permission' do
@@ -18,6 +20,7 @@ shared_examples 'a destroyable and permissible model' do
       end
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.class.count }.by(-1)) }
     end
 
@@ -27,6 +30,7 @@ shared_examples 'a destroyable and permissible model' do
       end
 
       it_behaves_like '204 No Content'
+
       it { expect { request }.to(change { record.class.count }.by(-1)) }
     end
   end

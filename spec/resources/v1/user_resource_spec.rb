@@ -99,10 +99,16 @@ RSpec.describe V1::UserResource, type: :resource do
       let(:another_user) { user }
       let(:fields) do
         basic_fields + update_fields +
-          read_fields + user_details_fields + %i[ical_secret_key ical_categories]
+          read_fields + user_details_fields + %i[ical_secret_key ical_categories outstanding_amount]
       end
 
       it { expect(resource.fetchable_fields).to match_array(fields) }
+    end
+
+    context 'when with debit transaction read permission' do
+      let(:user) { create(:user, user_permission_list: ['debit/transaction.read']) }
+
+      it { expect(resource.fetchable_fields).to match_array(basic_fields + %i[outstanding_amount]) }
     end
 
     context 'when with application' do

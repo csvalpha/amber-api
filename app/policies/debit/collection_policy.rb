@@ -8,6 +8,10 @@ module Debit
       create?
     end
 
+    def suggested_cap?
+      update?
+    end
+
     # A finalized collection holds the definitive declaration settlements, removing it would lose them
     def destroy?
       super && !record.finalized?

@@ -94,5 +94,8 @@ module Amber
     config.x.nextcloud_declarations_user = ENV.fetch('NEXTCLOUD_DECLARATIONS_USER', nil)
     config.x.nextcloud_declarations_password = ENV.fetch('NEXTCLOUD_DECLARATIONS_APP_PASSWORD', nil)
     config.x.nextcloud_declarations_path = ENV.fetch('NEXTCLOUD_DECLARATIONS_PATH', 'Declaraties')
+    # The export of what is still open per member, made after a SEPA download
+    config.x.nextcloud_outstanding_credits_path = ENV.fetch('NEXTCLOUD_OUTSTANDING_CREDITS_PATH',
+                                                            'Openstaande tegoeden')
   end
 end

@@ -19,8 +19,8 @@ RSpec.describe DeclarationPdfJob do
   describe '#perform' do
     before { described_class.perform_now(declaration) }
 
-    it { expect(a_request(:put, "#{base_url}/Declaraties/2026/#{filename}")).to have_been_made }
-    it { expect(declaration.reload.pdf_path).to eq "Declaraties/2026/#{filename}" }
+    it { expect(a_request(:put, "#{base_url}/Declaraties/2026-2027/#{filename}")).to have_been_made }
+    it { expect(declaration.reload.pdf_path).to eq "Declaraties/2026-2027/#{filename}" }
     it { expect(declaration.reload.pdf_uploaded_at).to be_present }
     it { expect(a_request(:delete, /#{base_url}/o)).not_to have_been_made }
 

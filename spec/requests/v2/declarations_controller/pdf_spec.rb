@@ -16,6 +16,7 @@ describe V2::DeclarationsController do
       let(:request) { get(record_url) }
 
       it_behaves_like '200 OK'
+
       it { expect(request.media_type).to eq 'application/pdf' }
       it { expect(request.body).to start_with '%PDF' }
       it { expect(request.headers['Content-Disposition']).to include "_#{record.id}_declaratie.pdf" }

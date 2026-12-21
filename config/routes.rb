@@ -21,6 +21,7 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :mark_manually_paid
+        post :book
         get :receipt
         get :pdf
       end
@@ -29,6 +30,7 @@ Rails.application.routes.draw do
       jsonapi_relationships
       member do
         get :export
+        get :declarations
       end
     end
     jsonapi_resources :mail_aliases
@@ -78,6 +80,7 @@ Rails.application.routes.draw do
         jsonapi_relationships
         member do
           get :sepa
+          get :suggested_cap
           post :finalize
         end
       end
@@ -119,6 +122,7 @@ Rails.application.routes.draw do
         post :approve
         post :reject
         post :mark_manually_paid
+        post :book
         get :receipt
         get :pdf
       end
@@ -126,6 +130,7 @@ Rails.application.routes.draw do
     resources :groups do
       member do
         get :export
+        get :declarations
       end
     end
     resources :mail_aliases
@@ -169,6 +174,7 @@ Rails.application.routes.draw do
       resources :collections do
         member do
           get :sepa
+          get :suggested_cap
           post :finalize
         end
       end

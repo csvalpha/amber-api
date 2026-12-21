@@ -97,7 +97,8 @@ class Activity < ApplicationRecord
   end
 
   def always_changable_fields
+    # The author can not be changed through the API, only by the UserArchiveJob
     %i[location start_time end_time cover_photo description
-       category title group_id publicly_visible]
+       category title group_id publicly_visible author_id]
   end
 end

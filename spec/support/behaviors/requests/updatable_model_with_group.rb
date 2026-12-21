@@ -2,6 +2,7 @@ shared_examples 'an updatable model with group' do
   include_context 'when authenticated' do
     let(:user) { create(:user, groups: [record.group]) }
   end
+
   let(:new_group) { create(:group) }
 
   subject(:request) do

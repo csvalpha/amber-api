@@ -27,5 +27,15 @@ describe V2::ActivitiesController do
         it_behaves_like '400 Bad Request'
       end
     end
+
+    describe 'filters' do
+      context 'when with a value of the wrong type' do
+        let(:record_url) { '/v2/activities?filter[id]=abc' }
+
+        it_behaves_like '400 Bad Request'
+
+        it { expect(json['errors'].first['detail']).to eq 'id must be a valid integer_id' }
+      end
+    end
   end
 end

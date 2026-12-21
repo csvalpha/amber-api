@@ -1,6 +1,10 @@
 class V1::GroupsController < V1::ApplicationController
   before_action :doorkeeper_authorize!, except: %i[get_related_resource]
-  before_action :set_model, only: %i[export]
+
+  include GroupActions
+
+  # Declaring set_model again replaces the callback of GroupActions, so it lists its actions too
+  before_action :set_model, only: %i[export declarations]
 
   def export
     authorize @model

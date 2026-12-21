@@ -15,6 +15,7 @@ describe V2::UsersController do
 
     context 'when not authenticated' do
       it_behaves_like '401 Unauthorized'
+
       it { expect { request }.not_to(change(User, :count)) }
     end
 
@@ -32,11 +33,13 @@ describe V2::UsersController do
           let(:params) { nil }
 
           it_behaves_like '422 Unprocessable Content'
+
           it { expect(group.users.count).to eq 0 }
         end
 
         context 'when with parameters' do
           it_behaves_like '200 OK'
+
           it { expect { request }.not_to(change(User, :count)) }
         end
 

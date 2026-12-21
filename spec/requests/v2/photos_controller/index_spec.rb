@@ -18,6 +18,7 @@ describe V2::PhotosController do
       before { create(:photo) }
 
       it_behaves_like '200 OK'
+
       it { expect(json_object_ids).to contain_exactly(public_photo.id) }
     end
 

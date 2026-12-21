@@ -17,11 +17,12 @@ describe V2::GroupsController do
 
       it_behaves_like 'a model with conditionally updatable attributes',
                       %i[description avatar],
-                      %i[name recognized_at_gma rejected_at_gma administrative], :ok do
+                      %i[name recognized_at_gma rejected_at_gma administrative declarations_allowed], :ok do
         let(:record) { create(:group) }
         let(:record_url) { "/v2/groups/#{record.id}" }
         let(:override_attrs) do
-          { kind: attributes_for(:group)[:kind], administrative: !record.administrative }
+          { kind: attributes_for(:group)[:kind], administrative: !record.administrative,
+            declarations_allowed: !record.declarations_allowed }
         end
         let(:record_permission) { 'group.update' }
 

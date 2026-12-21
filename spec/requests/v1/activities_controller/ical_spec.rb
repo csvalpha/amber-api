@@ -71,6 +71,7 @@ describe V1::ActivitiesController, type: :controller do
         let(:ical_event) { Icalendar::Calendar.parse(request.body).first.events.first }
 
         it_behaves_like '200 OK'
+
         it { expect(ical_event.summary).to include(activity.title) }
         it { expect(ical_event.description).to include("/activities/#{activity.id}") }
       end
@@ -114,6 +115,7 @@ describe V1::ActivitiesController, type: :controller do
         end
 
         it_behaves_like '200 OK'
+
         it { expect(ical_events.map(&:summary).to_s).to include("Verjaardag #{user.full_name}") }
         it { expect(ical_events.map(&:summary).to_s).to include(activity.title) }
         it { expect(request.body).not_to include(filtered_activity.title) }

@@ -15,6 +15,8 @@ class V2::ApplicationController < ActionController::API
   before_action :doorkeeper_authorize!
 
   rescue_from Graphiti::Errors::InvalidRequest, with: :invalid_request
+  # Graphiti maps most of its request errors to a 400, but not a filter value of the wrong type
+  rescue_from Graphiti::Errors::TypecastFailed, with: :invalid_filter_value
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
   rescue_from ActiveRecord::RecordNotFound, Graphiti::Errors::RecordNotFound, with: :not_found
   rescue_from AmberError::NotMemberOfGroupError, with: :not_member_of_group
@@ -102,6 +104,11 @@ class V2::ApplicationController < ActionController::API
 
   def invalid_value?(errors)
     %w[create update].include?(action_name) && errors.all? { |error| error.dig(:meta, :code) == :type_error }
+  end
+
+  def invalid_filter_value(exception)
+    render_error(status: :bad_request, title: 'Invalid filter value',
+                 detail: "#{exception.name} must be a valid #{exception.type_name}")
   end
 
   def forbidden
