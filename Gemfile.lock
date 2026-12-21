@@ -137,8 +137,8 @@ GEM
       rexml
     crass (1.0.10)
     csv (3.3.7)
-    date (3.7.0)
-    date (3.7.0-java)
+    date (3.7.1)
+    date (3.7.1-java)
     debug_inspector (1.2.0)
     diff-lcs (1.6.2)
     domain_name (0.7.20261117)
@@ -278,7 +278,7 @@ GEM
     msgpack (1.8.7)
     msgpack (1.8.7-java)
     nenv (0.3.0)
-    net-imap (0.6.9)
+    net-imap (0.6.10)
       date
       net-protocol
     net-pop (0.1.2)
@@ -660,7 +660,7 @@ DEPENDENCIES
   rack-attack (~> 6.8)
   rack-cors (~> 3.0)
   rack-mini-profiler (~> 5.0, >= 5.0.2)
-  rails (~> 7.2.3, >= 7.2.3.2)
+  rails (~> 7.2.4)
   rails-i18n (~> 7.0, >= 7.0.10)
   rb-readline (~> 0.5, >= 0.5.5)
   redis (~> 5.4, >= 5.4.1)
