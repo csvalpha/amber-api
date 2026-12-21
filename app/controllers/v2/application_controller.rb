@@ -13,6 +13,7 @@ class V2::ApplicationController < ActionController::API
   # The API only speaks JSON:API, so Graphiti renders its errors as JSON:API whatever the Accept header says
   before_action { request.format = :jsonapi }
   before_action :doorkeeper_authorize!
+  include V2::RelationshipFilterGuard
 
   rescue_from Graphiti::Errors::InvalidRequest, with: :invalid_request
   # Graphiti maps most of its request errors to a 400, but not a filter value of the wrong type

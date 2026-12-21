@@ -69,6 +69,28 @@ describe V2::Debit::TransactionsController do
 
         it { expect(json_object_ids).to contain_exactly(records.first.id) }
       end
+
+      context 'when filtering on the relationship name instead of the foreign key' do
+        subject(:request) { get("#{record_url}?filter[user]=#{records.first.user_id}") }
+
+        it_behaves_like '400 Bad Request'
+
+        it { expect(json['errors'].first['detail']).to include 'user_id' }
+      end
+
+      context 'when filtering on the relationship name of an included relationship' do
+        subject(:request) { get("#{record_url}?filter[collection]=#{records.first.collection_id}&include=collection") }
+
+        it_behaves_like '400 Bad Request'
+      end
+
+      context 'when filtering on a relationship attribute' do
+        subject(:request) do
+          get("#{record_url}?filter[collection][id]=#{records.first.collection_id}&include=collection")
+        end
+
+        it_behaves_like '200 OK'
+      end
     end
   end
 end
