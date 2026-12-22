@@ -24,6 +24,8 @@ Exceptions: Must explain why in .rubocop.yml comments
 ## Structure
 Two APIs run side by side. New work goes into v2 (Graphiti); v1 (JSONAPI::Resources) is frozen for features and is removed once amber-ui and the other OAuth apps (Sofia) have switched.
 
+OAuth (Doorkeeper) is not versioned: `/oauth/token`, `/oauth/authorize` etc., and a token works on v1 and v2. `/v1/oauth` is the old location, kept for apps that have not moved yet, and is removed together with v1.
+
 v2 (Graphiti, `/v2`):
 Resources: `app/resources/v2/**/*_resource.rb` extends `V2::ApplicationResource < Graphiti::Resource`
 Controllers: `app/controllers/v2/**/*_controller.rb` extends `V2::ApplicationController` (generic CRUD; add only custom actions)

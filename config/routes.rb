@@ -1,5 +1,9 @@
 Rails.application.routes.draw do
-  scope 'v1' do
+  # OAuth is not part of an API version: a token works on every version
+  use_doorkeeper
+
+  # Old location, for OAuth apps that have not moved yet (Sofia); removed together with v1
+  scope 'v1', as: 'v1' do
     use_doorkeeper
   end
 
