@@ -2,6 +2,7 @@
 # and `context.pundit_user` (the user or the OAuth application) are available.
 class V2::ApplicationResource < Graphiti::Resource
   include MarkdownHelper
+  include V2::WriteRules
 
   self.abstract_class = true
   self.adapter = Graphiti::Adapters::ActiveRecord
@@ -60,23 +61,6 @@ class V2::ApplicationResource < Graphiti::Resource
     end
   end
 
-  # Sets the author of a new record to the current user
-  def self.sets_author(association = :author)
-    before_save(only: [:create]) do |record|
-      record.public_send(:"#{association}=", context.current_user)
-    end
-  end
-
-  # Only members of the group may place a record in it, unless they may update all records (like v1).
-  # The group is in the given relationship, e.g. requires_group_membership(:moderator_group).
-  def self.requires_group_membership(relationship = :group)
-    before_save do |record|
-      group = record.public_send(relationship)
-      next if group.nil? || context.current_user.permission?(:update, record)
-      raise AmberError::NotMemberOfGroupError, relationship unless context.current_user.current_group_member?(group)
-    end
-  end
-
   # Creating a record that exists but is (soft) deleted restores that record instead, because a
   # unique index would refuse a new one (e.g. answering a form question again, like v1).
   # The block gets the attributes of the create and returns the deleted record to restore, if any.
@@ -120,25 +104,32 @@ class V2::ApplicationResource < Graphiti::Resource
   # The group a record is published by, or else its author: public, like in v1 (author_name).
   # Loaded for a page at once by load_publishers, in a list of its own: Graphiti puts included
   # records in the association, without the ones hidden from this user.
+  # A deleted group falls back to the author, like v1.
   def publisher(record)
-    publishers.fetch(record.id) { record.try(:group_id) ? record.group : record.author }
+    publishers.fetch(record.id) { (record.try(:group_id) && record.group) || record.author }
   end
 
   def load_publishers(records)
-    return unless %i[index show].include?(current_action)
+    return unless reading?
 
     with_group, without_group = records.partition { |record| record.try(:group_id) }
-    remember_publishers(with_group, Group, :group_id)
+    without_group += remember_publishers(with_group, Group, :group_id)
     remember_publishers(without_group, User, :author_id)
   end
 
+  # Returns the records whose publisher was not found
   def remember_publishers(records, model, foreign_key)
     found = model.where(id: records.map(&foreign_key)).index_by(&:id)
-    records.each { |record| publishers[record.id] = found[record.public_send(foreign_key)] }
+    records.reject { |record| publishers[record.id] = found[record.public_send(foreign_key)] }
   end
 
   def publishers
     @publishers ||= {}
+  end
+
+  # Values loaded for a page at once in resolve are only for reads: a write changes them
+  def reading?
+    %i[index show].include?(current_action)
   end
 
   private

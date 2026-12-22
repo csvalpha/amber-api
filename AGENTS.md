@@ -46,7 +46,8 @@ Factories: `spec/factories/*.rb` use FactoryBot + Faker
 - Pagination is on: 25 per page, at most 100. Ask totals with `stats[total]=count`. `paginate=false` is ignored.
 - Closed by default: for a policy without a `Scope` of its own, v2 shows records only with the read permission (`V2::ApplicationResource#base_scope`), so includes never show what the user may not read. A policy that shows some records without it (your own) defines a `Scope`. v1 keeps the open default, it checks `index?` per include.
 - Includes go through the scope of the included records, and Graphiti puts them in the association: a computed attribute that reads an association gets nil when that record is hidden. Load what it needs in `resolve` instead (see `publisher`).
-- `V2::RequestGuards` refuses with a 400/409: an id in the body that is not the URL id, a malformed write body, invalid pages, includes deeper than 2, sorts on a relationship (`form.respond_until`), a blank non-text filter, null bytes. A blank text filter is left out.
+- `V2::RequestGuards` refuses with a 400/409: an id in the body that is not the URL id, a malformed write body, null bytes. A link to a record that does not exist is a 404 (`V2::PayloadNormalization`).
+- `V2::QueryGuards` refuses with a 400: query parameters of the wrong shape (`filter=5`, `sort[]=id`, lists), invalid pages, includes deeper than 2 (also on writes), sorts on a relationship (`form.respond_until`), an operator a custom filter does not define, a blank non-text filter. A blank text filter is left out.
 - Computed attributes are loaded per page in `resolve`, not per record (`spec/requests/v2/query_counts_spec.rb`).
 
 ## Resource Template (v2)
@@ -71,6 +72,8 @@ class V2::ModelResource < V2::ApplicationResource
 
   sets_author                                         # author = current user on create
   requires_group_membership                           # only group members may use the group
+  # requires_group_membership on_change: true         # ... checked only when the group changes
+  # requires_own :response                            # only your own response (V2::WriteRules)
 
   def can_manage?
     current_user&.permission?(:update, Model)

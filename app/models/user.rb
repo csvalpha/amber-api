@@ -184,8 +184,14 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   # What was above the cap of a previous collection and is not collected yet (see Debit::Transaction)
   def outstanding_amount
+    self.class.outstanding_amounts([id])[id]
+  end
+
+  # outstanding_amount per user id, for many users in one query
+  def self.outstanding_amounts(ids)
+    sums = Debit::Transaction.carry_over_outstanding.where(user_id: ids).group(:user_id).sum(:amount)
     # 0 - instead of a unary minus, which turns nothing outstanding into -0.0
-    0 - Debit::Transaction.carry_over_outstanding.where(user: self).sum(:amount)
+    ids.index_with { |id| 0 - sums.fetch(id, 0) }
   end
 
   def self.valid_csv_attributes

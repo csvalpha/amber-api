@@ -45,6 +45,24 @@ RSpec.describe StoredMail do
       mail = stored_mail_with { body 'Only text' }
       expect(mail.plain_body).to eq('Only text')
     end
+
+    it 'reads a UTF-8 mail as UTF-8' do
+      mail = stored_mail_with { text_part { body 'héllo' }.charset = 'UTF-8' }
+      expect(mail.plain_body).to eq('héllo')
+    end
+
+    it 'reads a Latin-1 mail with its charset' do
+      mail = stored_mail_with do
+        content_type 'text/plain; charset=ISO-8859-1'
+        body 'héllo'.encode('ISO-8859-1')
+      end
+      expect(mail.plain_body).to eq('héllo')
+    end
+
+    it 'is empty for a mail of only attachments' do
+      mail = stored_mail_with { add_file filename: 'list.csv', content: "name\nJan\n" }
+      expect(mail.plain_body).to eq('')
+    end
   end
 
   describe '#stored_mails_moderated_by_user' do

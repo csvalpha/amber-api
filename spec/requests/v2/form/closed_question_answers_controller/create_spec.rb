@@ -5,8 +5,11 @@ describe V2::Form::ClosedQuestionAnswersController do
     let(:record_url) { '/v2/form/closed_question_answers' }
     let(:record_permission) { 'form/closed_question_answer.create' }
 
+    # An answer goes on your own response (the visitor without login has none)
+    let(:responder) { defined?(user) ? user : create(:user) }
+
     it_behaves_like 'a creatable and permissible model' do
-      let(:record) { build(:closed_question_answer) }
+      let(:record) { build(:closed_question_answer).tap { |answer| answer.response.update!(user: responder) } }
       let(:valid_attributes) { record.attributes.except(:question_id) }
       let(:valid_relationships) do
         {
@@ -26,7 +29,7 @@ describe V2::Form::ClosedQuestionAnswersController do
         let(:question) do
           create(:closed_question, :with_options, field_type: :checkbox)
         end
-        let(:response) { create(:response, form: question.form) }
+        let(:response) { create(:response, form: question.form, user:) }
         let(:answers) do
           question.options.map do |option|
             create(:closed_question_answer, option:, response:)
@@ -52,7 +55,7 @@ describe V2::Form::ClosedQuestionAnswersController do
     describe 'when it is radio typed' do
       it_behaves_like 'a re-creatable model' do
         let(:question) { create(:closed_question, :with_options, field_type: :radio) }
-        let(:response) { create(:response, form: question.form) }
+        let(:response) { create(:response, form: question.form, user:) }
         let(:previous_answer) do
           create(:closed_question_answer,
                  option: question.options.first,

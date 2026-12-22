@@ -28,4 +28,18 @@ RSpec.describe Form::OpenQuestionAnswerPolicy, type: :policy do
       end
     end
   end
+
+  describe 'the response of a new answer' do
+    let(:user) { create(:user) }
+
+    it { expect(described_class.new(user, Form::OpenQuestionAnswer).create_with_response?(build(:response, user:))).to be true }
+    it { expect(described_class.new(user, Form::OpenQuestionAnswer).create_with_response?(build(:response))).to be false }
+    it { expect(described_class.new(user, Form::OpenQuestionAnswer).replace_response?(build(:response))).to be false }
+
+    context 'when the user may update all answers' do
+      let(:user) { create(:user, user_permission_list: %w[form/open_question_answer.update]) }
+
+      it { expect(described_class.new(user, Form::OpenQuestionAnswer).create_with_response?(build(:response))).to be true }
+    end
+  end
 end

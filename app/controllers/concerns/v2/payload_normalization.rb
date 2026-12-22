@@ -10,6 +10,8 @@
 #    rejects those with a 400, so attributes this user may not write are dropped, like v1 did.
 #    Whether an attribute is writable comes from the resource (`writable:` and its guards).
 # 3. Records get their id from the database: an id sent with a create is dropped, like v1 did.
+# 4. A linked record that does not exist is a 404, like v1 (a foreign key would make it a 500, and
+#    without one the record would point at nothing).
 module V2::PayloadNormalization
   extend ActiveSupport::Concern
 
@@ -41,11 +43,18 @@ module V2::PayloadNormalization
     return unless relationships.is_a?(ActionController::Parameters)
 
     relationships.keys.reject { |name| sidepost?(relationships[name]) }.each do |name|
-      linkage = relationships.delete(name).try(:[], :data)
-      key = foreign_key_for(name, linkage)
-      data[:attributes][key] = linkage_ids(linkage) if key
+      link(data[:attributes], name, relationships.delete(name).try(:[], :data))
     end
     data.delete(:relationships) if relationships.empty?
+  end
+
+  def link(attributes, name, linkage)
+    key = foreign_key_for(name, linkage)
+    return unless key
+
+    ids = linkage_ids(linkage)
+    ensure_linked_records_exist(name, ids)
+    attributes[key] = ids
   end
 
   def sidepost?(relationship)
@@ -57,6 +66,15 @@ module V2::PayloadNormalization
 
     sideload = resource_class.sideload(name.to_sym)
     sideload.foreign_key if sideload&.type == :belongs_to
+  end
+
+  def ensure_linked_records_exist(name, ids)
+    model = resource_class.sideload(name.to_sym)&.resource&.model
+    wanted = Array.wrap(ids).compact.map(&:to_s).uniq
+    return if model.nil? || wanted.empty?
+    return if model.where(id: wanted).count == wanted.size
+
+    raise ActiveRecord::RecordNotFound, "#{name} not found"
   end
 
   def linkage_ids(linkage)

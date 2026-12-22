@@ -15,10 +15,14 @@ class V2::ApplicationController < ActionController::API
   before_action :doorkeeper_authorize!
   include V2::RelationshipFilterGuard
   include V2::RequestGuards
+  include V2::QueryGuards
 
   rescue_from Graphiti::Errors::InvalidRequest, with: :invalid_request
   # Graphiti maps most of its request errors to a 400, but not a filter value of the wrong type
   rescue_from Graphiti::Errors::TypecastFailed, with: :invalid_filter_value
+  # Request errors Graphiti raises without a status of its own (V2::RequestGuards refuses most first)
+  rescue_from Graphiti::Errors::SingularFilter, Graphiti::Errors::StatNotFound, Graphiti::Errors::UndefinedIDLookup,
+              with: :bad_request
   rescue_from Pundit::NotAuthorizedError, with: :forbidden
   rescue_from ActiveRecord::RecordNotFound, Graphiti::Errors::RecordNotFound, with: :not_found
   rescue_from AmberError::NotMemberOfGroupError, with: :not_member_of_group
@@ -111,6 +115,10 @@ class V2::ApplicationController < ActionController::API
   def invalid_filter_value(exception)
     render_error(status: :bad_request, title: 'Invalid filter value',
                  detail: "#{exception.name} must be a valid #{exception.type_name}")
+  end
+
+  def bad_request(exception)
+    render_error(status: :bad_request, title: 'Invalid request', detail: exception.message.squish)
   end
 
   def forbidden

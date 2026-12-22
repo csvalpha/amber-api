@@ -3,6 +3,9 @@ class V2::Form::ClosedQuestionAnswerResource < V2::ApplicationResource
   attribute :option_id, :integer, only: %i[writable filterable]
 
   belongs_to :response, resource: V2::Form::ResponseResource
+
+  # An answer goes on your own response
+  requires_own :response
   belongs_to :option, resource: V2::Form::ClosedQuestionOptionResource
 
   # A radio question has one answer per response, a checkbox question one per chosen option

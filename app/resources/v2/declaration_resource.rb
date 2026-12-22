@@ -14,8 +14,12 @@ class V2::DeclarationResource < V2::ApplicationResource
   attribute :rejection_reason, :string, writable: false
   attribute :include_in_next_collection, :boolean, writable: :treasurer_update?, filterable: true
   attribute :approved_at, :datetime, writable: false
-  attribute :paid_amount, :big_decimal, only: [:readable]
-  attribute :open_amount, :big_decimal, only: [:readable]
+  attribute :paid_amount, :big_decimal, only: [:readable] do
+    @resource.paid_amount(@object)
+  end
+  attribute :open_amount, :big_decimal, only: [:readable] do
+    @object.open_amount(@resource.paid_amount(@object))
+  end
   attribute :pdf_uploaded_at, :datetime, writable: false
   # The UI can not read Content-Disposition (not exposed via CORS), so it gets the name here
   attribute :pdf_filename, :string, only: [:readable] do
@@ -74,12 +78,18 @@ class V2::DeclarationResource < V2::ApplicationResource
     end
   end
 
-  # pdf_filename (of approved declarations) contains the name of the member, so those members are loaded at once
+  # pdf_filename (of approved declarations) contains the name of the member, so those members are loaded at once.
+  # The paid amounts of a page are summed in one query (only reads: a write changes them).
   def resolve(scope)
     super.tap do |declarations|
       approved = declarations.select(&:approved_at)
       ActiveRecord::Associations::Preloader.new(records: approved, associations: :user).call if approved.many?
+      remember_transaction_totals(declarations.map(&:id)) if reading?
     end
+  end
+
+  def paid_amount(declaration)
+    declaration.paid_amount(transaction_totals.fetch(declaration.id) { declaration.transactions.sum(:amount) })
   end
 
   def booking_visible?
@@ -96,6 +106,15 @@ class V2::DeclarationResource < V2::ApplicationResource
   end
 
   private
+
+  def transaction_totals
+    @transaction_totals ||= {}
+  end
+
+  def remember_transaction_totals(ids)
+    totals = Debit::Transaction.where(declaration_id: ids).group(:declaration_id).sum(:amount)
+    transaction_totals.merge!(ids.index_with { |id| totals.fetch(id, 0) })
+  end
 
   def treasurer?
     current_user&.permission?(:update, Declaration) || false

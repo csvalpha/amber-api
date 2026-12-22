@@ -42,7 +42,9 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
   attribute :ical_categories, :array_of_strings, readable: :me?, writable: :me?, sortable: false
   attribute :password, :string, only: [:writable], writable: :me?
   # What a member still owes from a previous collection, financial data: themselves or debit/transaction.read
-  attribute :outstanding_amount, :big_decimal, only: [:readable], readable: :me_or_transaction_reader?
+  attribute :outstanding_amount, :big_decimal, only: [:readable], readable: :me_or_transaction_reader? do
+    @resource.outstanding_amount(@object)
+  end
 
   # Personal details
   attribute :email, :string, readable: :email_or_birthday_readable?, sortable: false
@@ -104,6 +106,19 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
     UserMailer.account_creation_email(user).deliver_later if user.login_enabled
   end
 
+  # A transaction reader sees what every user of the page still owes: summed in one query
+  def resolve(scope)
+    super.tap do |users|
+      next unless reading? && current_user&.permission?(:read, Debit::Transaction)
+
+      outstanding_amounts.merge!(User.outstanding_amounts(users.map(&:id)))
+    end
+  end
+
+  def outstanding_amount(user)
+    outstanding_amounts.fetch(user.id) { user.outstanding_amount }
+  end
+
   # Guards receive the user being read or written (Graphiti passes it to one-argument guards)
   def me?(user)
     user.present? && user == current_user
@@ -142,6 +157,10 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
   end
 
   private
+
+  def outstanding_amounts
+    @outstanding_amounts ||= {}
+  end
 
   def user_details_readable?(user)
     return false unless current_user

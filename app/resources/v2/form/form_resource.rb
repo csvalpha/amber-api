@@ -20,8 +20,9 @@ class V2::Form::FormResource < V2::ApplicationResource
   has_many :closed_questions, resource: V2::Form::ClosedQuestionResource, writable: true
 
   sets_author
-  # The members of the group own the form (Form::Form#owners), so only they may choose it
-  requires_group_membership
+  # The members of the group own the form (Form::Form#owners), so only they may choose it. An author
+  # who left the group may still edit the form, like v1.
+  requires_group_membership on_change: true
 
   def resolve(scope)
     super.tap { |forms| remember_responses(forms) }

@@ -41,6 +41,13 @@ describe 'V2 query counts per list', version: 2 do
     end
   end
 
+  # Declarations, half of them (partly) paid on a collection
+  def create_declarations(amount)
+    create_list(:declaration, amount).each_with_index do |declaration, index|
+      create(:transaction, declaration:, user: declaration.user, amount: -1) if index.even?
+    end
+  end
+
   def create_finalized_collections(amount)
     create_list(:collection, amount).each do |collection|
       create(:transaction, collection:)
@@ -98,6 +105,22 @@ describe 'V2 query counts per list', version: 2 do
     it 'does not query per finalized collection' do
       counts = query_counts('/v2/debit/collections') { |amount| create_finalized_collections(amount) }
       expect(counts.uniq.size).to eq(1)
+    end
+  end
+
+  context 'with users, as someone who reads transactions' do
+    let(:permissions) { %w[user.read debit/transaction.read] }
+
+    it 'does not query per user' do
+      expect(query_counts('/v2/users') { |amount| create_list(:user, amount) }.uniq.size).to eq(1)
+    end
+  end
+
+  context 'with declarations, paid and not' do
+    let(:permissions) { %w[declaration.read] }
+
+    it 'does not query per declaration' do
+      expect(query_counts('/v2/declarations') { |amount| create_declarations(amount) }.uniq.size).to eq(1)
     end
   end
 end

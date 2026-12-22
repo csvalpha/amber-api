@@ -46,7 +46,7 @@ class V2::Debit::CollectionResource < V2::ApplicationResource
 
   # The totals of a page of collections at once, for the treasurer (only reads: a write changes them)
   def resolve(scope)
-    super.tap { |collections| remember_totals(collections) if treasurer? && %i[index show].include?(current_action) }
+    super.tap { |collections| remember_totals(collections) if treasurer? && reading? }
   end
 
   def import_total(collection)
