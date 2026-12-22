@@ -88,7 +88,7 @@ group :test do
   gem 'terminal-notifier-guard', '~> 1.7'
   gem 'timecop', '~> 0.9', '>= 0.9.12'
   gem 'vcr', '~> 6.4', '>= 6.4.1'
-  gem 'webmock', '~> 3.42'
+  gem 'webmock', '~> 6.0'
 end
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
