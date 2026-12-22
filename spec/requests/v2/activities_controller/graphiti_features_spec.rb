@@ -39,6 +39,7 @@ describe V2::ActivitiesController, :aggregate_failures, version: 2 do
       end
 
       it 'includes the group and only the requested fields' do
+        user.user_permissions << Permission.find_or_create_by!(name: 'group.read')
         get('/v2/activities?include=group&fields[activities]=title')
         expect(last_json['data'].first['attributes'].keys).to eq(['title'])
         expect(last_json['included'].pluck('type').uniq).to eq(['groups'])

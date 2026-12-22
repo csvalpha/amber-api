@@ -39,8 +39,13 @@ class V2::GroupsController < V2::ApplicationController
     user = User.new
     readable = V2::UserResource.attributes.select do |_name, attribute|
       guard = attribute[:readable]
-      guard == true || (guard.is_a?(Symbol) && resource.public_send(guard, user))
+      guard == true || (guard.is_a?(Symbol) && readable_guard?(resource, guard, user))
     end
     readable.keys
+  end
+
+  # A guard gets the record when it takes one argument, like Graphiti calls it
+  def readable_guard?(resource, guard, user)
+    resource.method(guard).arity.zero? ? resource.public_send(guard) : resource.public_send(guard, user)
   end
 end

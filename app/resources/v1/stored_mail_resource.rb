@@ -5,9 +5,7 @@ class V1::StoredMailResource < V1::ApplicationResource
 
   has_one :mail_alias, always_include_linkage_data: true
 
-  def plain_body
-    mail.text_part.body.decoded.force_encoding('ISO-8859-1').encode('UTF-8')
-  end
+  def_delegator :@model, :plain_body
 
   def attachments
     # simplecov:disable

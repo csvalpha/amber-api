@@ -7,6 +7,7 @@ describe V2::PermissionsController do
     let(:record_permission) { 'permission.read' }
     let(:valid_request) { get(record_url) }
 
-    it_behaves_like 'a permissible model'
+    # A record outside the policy scope is not found (v1: 403)
+    it_behaves_like 'a permissible model', hidden_response: '404 Not Found'
   end
 end

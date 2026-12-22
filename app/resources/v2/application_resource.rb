@@ -36,7 +36,8 @@ class V2::ApplicationResource < Graphiti::Resource
     name.delete_prefix('V2::').delete_suffix('Resource').safe_constantize
   end
 
-  # Adds filter[search], matching every word against any of the given columns (like v1)
+  # Adds filter[search], matching every word against any of the given columns (like v1). A blank
+  # search matches everything; % and _ are matched as themselves, not as wildcards.
   def self.searchable(*fields)
     filter :search, :string, single: true do
       eq { |scope, value| V2::ApplicationResource.search(scope, fields, value) }
@@ -45,7 +46,8 @@ class V2::ApplicationResource < Graphiti::Resource
 
   def self.search(scope, fields, value)
     Array(value).join(' ').split.reduce(scope) do |records, word|
-      records.where(fields.map { |field| scope.arel_table[field].lower.matches("%#{word.downcase}%") }.inject(:or))
+      pattern = "%#{ActiveRecord::Base.sanitize_sql_like(word.downcase)}%"
+      records.where(fields.map { |field| scope.arel_table[field].lower.matches(pattern) }.inject(:or))
     end
   end
 
@@ -65,11 +67,13 @@ class V2::ApplicationResource < Graphiti::Resource
     end
   end
 
-  # Only members of the group may place a record in it, unless they may update all records (like v1)
-  def self.requires_group_membership
+  # Only members of the group may place a record in it, unless they may update all records (like v1).
+  # The group is in the given relationship, e.g. requires_group_membership(:moderator_group).
+  def self.requires_group_membership(relationship = :group)
     before_save do |record|
-      next if record.group.nil? || context.current_user.permission?(:update, record)
-      raise AmberError::NotMemberOfGroupError unless context.current_user.current_group_member?(record.group)
+      group = record.public_send(relationship)
+      next if group.nil? || context.current_user.permission?(:update, record)
+      raise AmberError::NotMemberOfGroupError, relationship unless context.current_user.current_group_member?(group)
     end
   end
 
@@ -86,6 +90,7 @@ class V2::ApplicationResource < Graphiti::Resource
   # find any record and are authorized by the policy instead (update? / destroy?), like v1.
   def base_scope
     return model.all if %i[update destroy].include?(current_action)
+    return model.none unless policy_scope_or_read_permission?
 
     Pundit.policy_scope!(context.pundit_user, model)&.all || model.none
   end
@@ -112,7 +117,40 @@ class V2::ApplicationResource < Graphiti::Resource
 
   delegate :current_user, to: :context
 
+  # The group a record is published by, or else its author: public, like in v1 (author_name).
+  # Loaded for a page at once by load_publishers, in a list of its own: Graphiti puts included
+  # records in the association, without the ones hidden from this user.
+  def publisher(record)
+    publishers.fetch(record.id) { record.try(:group_id) ? record.group : record.author }
+  end
+
+  def load_publishers(records)
+    return unless %i[index show].include?(current_action)
+
+    with_group, without_group = records.partition { |record| record.try(:group_id) }
+    remember_publishers(with_group, Group, :group_id)
+    remember_publishers(without_group, User, :author_id)
+  end
+
+  def remember_publishers(records, model, foreign_key)
+    found = model.where(id: records.map(&foreign_key)).index_by(&:id)
+    records.each { |record| publishers[record.id] = found[record.public_send(foreign_key)] }
+  end
+
+  def publishers
+    @publishers ||= {}
+  end
+
   private
+
+  # A policy without a Scope of its own (ApplicationPolicy::Scope#resolve returns everything) is
+  # closed in v2: only who may read the model sees its records. v1 checked index? on every include
+  # instead, so there such a scope stays open.
+  def policy_scope_or_read_permission?
+    scope_class = Pundit::PolicyFinder.new(model).scope!
+    scope_class.instance_method(:resolve).owner != ApplicationPolicy::Scope ||
+      current_user&.permission?(:read, model)
+  end
 
   def authorize!(record, query)
     Pundit.authorize(context.pundit_user, record, query)

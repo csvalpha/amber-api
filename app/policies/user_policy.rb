@@ -5,11 +5,13 @@ class UserPolicy < ApplicationPolicy
         scope
       elsif sofia?
         scope.sofia_users
+      else
+        scope.none
       end
     end
 
     def sofia?
-      @application.scopes.include?('sofia')
+      @application&.scopes.to_a.include?('sofia')
     end
   end
 

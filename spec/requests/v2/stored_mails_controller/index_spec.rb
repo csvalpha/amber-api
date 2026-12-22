@@ -36,5 +36,20 @@ describe V2::StoredMailsController do
 
       it { expect(json['data'].count).to eq 2 }
     end
+
+    describe 'sort on received_at' do
+      include_context 'when authenticated' do
+        let(:user) { create(:user, user_permission_list: [record_permission]) }
+      end
+
+      # The received_at column stays empty for new mails, they are sorted on when they were stored
+      let!(:older) { create(:stored_mail, received_at: nil, created_at: 2.days.ago) }
+      let!(:newer) { create(:stored_mail, received_at: nil, created_at: 1.day.ago) }
+
+      it 'sorts on when the mail came in' do
+        get("#{record_url}?sort=-received_at")
+        expect(last_ids).to eq([newer.id, older.id])
+      end
+    end
   end
 end

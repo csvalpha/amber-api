@@ -32,7 +32,8 @@ class V2::UserResource < V2::ApplicationResource # rubocop:disable Metrics/Class
   attribute :almanak_subscription_preference, :string, readable: :me_or_manager?, sortable: false
   attribute :digtus_subscription_preference, :string, readable: :me_or_manager?, sortable: false
   attribute :user_details_sharing_preference, :string, readable: :me_or_manager?, writable: :me?, sortable: false
-  attribute :sidekiq_access, :boolean, readable: :me_or_manager?, writable: :me?, sortable: false
+  # Opens the Sidekiq dashboard (job arguments, retry, delete): only user managers grant it
+  attribute :sidekiq_access, :boolean, readable: :me_or_manager?, writable: :manage_users?, sortable: false
   attribute :picture_publication_preference, :string, readable: :me_or_reader?, writable: :me?, sortable: false
   ACCOUNT_FLAGS.each do |flag|
     attribute flag, :boolean, readable: :me_or_manager?, writable: :me?, sortable: false

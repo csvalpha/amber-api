@@ -18,4 +18,12 @@ class StoredMail < ApplicationRecord
   def subject
     inbound_email.mail.subject
   end
+
+  # The text part of the mail. A mail of one part is that part, a mail with only an HTML part shows
+  # the HTML (the mail is still readable, instead of the whole moderation list failing).
+  def plain_body
+    mail = inbound_email.mail
+    part = mail.text_part || mail.html_part || mail
+    part.body.decoded.force_encoding('ISO-8859-1').encode('UTF-8')
+  end
 end

@@ -21,6 +21,32 @@ RSpec.describe StoredMail do
     end
   end
 
+  describe '#plain_body' do
+    let(:mail_options) { { from: 'sender@example.com', to: 'alias@test.csvalpha.nl', subject: 'Hi' } }
+
+    def stored_mail_with(&)
+      build_stubbed(:stored_mail, inbound_email: create_inbound_email_from_mail(**mail_options, &))
+    end
+
+    it 'is the text part of a multipart mail' do
+      mail = stored_mail_with do
+        text_part { body 'Plain text' }
+        html_part { body '<p>HTML</p>' }
+      end
+      expect(mail.plain_body).to eq('Plain text')
+    end
+
+    it 'is the HTML part when there is no text part' do
+      mail = stored_mail_with { html_part { body '<p>HTML</p>' } }
+      expect(mail.plain_body).to eq('<p>HTML</p>')
+    end
+
+    it 'is the body of a mail of one part' do
+      mail = stored_mail_with { body 'Only text' }
+      expect(mail.plain_body).to eq('Only text')
+    end
+  end
+
   describe '#stored_mails_moderated_by_user' do
     let(:user) { create(:user) }
     let(:group) { create(:group, users: [user]) }

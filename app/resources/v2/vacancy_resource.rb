@@ -13,10 +13,10 @@ class V2::VacancyResource < V2::ApplicationResource
     @object.cover_photo.url
   end
   attribute :author_name, :string, only: [:readable] do
-    @object.group ? @object.group.name : @object.author.full_name
+    publisher(@object)&.then { |owner| owner.is_a?(Group) ? owner.name : owner.full_name }
   end
   attribute :avatar_thumb_url, :string, only: [:readable] do
-    (@object.group || @object.author).avatar.thumb.url
+    publisher(@object)&.then { |owner| owner.avatar.thumb.url }
   end
   attribute :group_id, :integer, only: %i[writable filterable]
 
@@ -25,4 +25,9 @@ class V2::VacancyResource < V2::ApplicationResource
 
   sets_author
   requires_group_membership
+
+  # author_name and avatar_thumb_url read the publisher of every record
+  def resolve(scope)
+    super.tap { |records| load_publishers(records) }
+  end
 end

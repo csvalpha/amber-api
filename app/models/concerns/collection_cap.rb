@@ -13,6 +13,26 @@ module CollectionCap
     after_create :carry_in_previous_amounts
   end
 
+  class_methods do
+    # The cap_summary of finalized collections, for a list at once (like recorded_cap_summary)
+    def recorded_cap_summaries(collections)
+      ids = collections.map(&:id)
+      charged = Debit::Transaction.where(collection_id: ids).group(:collection_id, :user_id)
+                                  .order(:collection_id, :user_id).sum(:amount)
+      carried_over = Debit::Transaction.carried_over.where(collection_id: ids).group(:collection_id).sum(:amount)
+      ids.index_with do |id|
+        amounts = charged.filter_map { |(collection_id, _user_id), amount| amount if collection_id == id }
+        recorded_summary(amounts, carried_over.fetch(id, 0))
+      end
+    end
+
+    def recorded_summary(user_amounts, carried_over_total)
+      charged = user_amounts.select(&:positive?)
+      { capped_total: charged.sum.to_d, carry_over_total: -carried_over_total.to_d,
+        sepa_file_count: split_by_limit(charged, &:itself).size }
+    end
+  end
+
   # What is in the collection before declaration credits, the cap and carry-outs (the uploaded file plus
   # what was carried in from the previous collection)
   def import_total
@@ -55,9 +75,8 @@ module CollectionCap
 
   # What finalize! recorded: collections finalized before the cap existed have no carry-outs
   def recorded_cap_summary
-    charged = transactions.group(:user_id).order(:user_id).sum(:amount).values.select(&:positive?)
-    { capped_total: charged.sum.to_d, carry_over_total: -transactions.carried_over.sum(:amount).to_d,
-      sepa_file_count: self.class.split_by_limit(charged, &:itself).size }
+    self.class.recorded_summary(transactions.group(:user_id).order(:user_id).sum(:amount).values,
+                                transactions.carried_over.sum(:amount))
   end
 
   def capped_amounts(amounts, cap)

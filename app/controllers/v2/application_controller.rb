@@ -14,6 +14,7 @@ class V2::ApplicationController < ActionController::API
   before_action { request.format = :jsonapi }
   before_action :doorkeeper_authorize!
   include V2::RelationshipFilterGuard
+  include V2::RequestGuards
 
   rescue_from Graphiti::Errors::InvalidRequest, with: :invalid_request
   # Graphiti maps most of its request errors to a 400, but not a filter value of the wrong type
@@ -120,8 +121,8 @@ class V2::ApplicationController < ActionController::API
     render_error(status: :not_found, title: 'Not Found')
   end
 
-  def not_member_of_group
+  def not_member_of_group(exception)
     render_error(status: :unprocessable_entity, title: 'User is not a member of group',
-                 pointer: '/data/relationships/group')
+                 pointer: "/data/relationships/#{exception.relationship}")
   end
 end

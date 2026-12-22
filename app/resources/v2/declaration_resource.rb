@@ -58,8 +58,9 @@ class V2::DeclarationResource < V2::ApplicationResource
   end
 
   # e.g. filter[fiscal_year]=2025 for 1 August 2025 up to and including 31 July 2026
+  # (no declarations in a year the database can not store as a date)
   filter :fiscal_year, :integer, single: true do
-    eq { |scope, year| scope.in_fiscal_year(year) }
+    eq { |scope, year| year.between?(1900, 9999) ? scope.in_fiscal_year(year) : scope.none }
   end
 
   before_save(only: [:create]) do |declaration|

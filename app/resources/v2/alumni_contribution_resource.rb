@@ -9,8 +9,12 @@ class V2::AlumniContributionResource < V2::ApplicationResource
 
   belongs_to :user
 
+  # A contribution is your own: only who may update all contributions creates one for someone else
   before_save(only: [:create]) do |contribution|
     contribution.user ||= current_user
+    next if contribution.user == current_user || current_user&.permission?(:update, AlumniContribution)
+
+    raise Pundit::NotAuthorizedError
   end
 
   def creating?(contribution)

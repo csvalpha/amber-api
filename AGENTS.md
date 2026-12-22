@@ -43,7 +43,11 @@ Factories: `spec/factories/*.rb` use FactoryBot + Faker
 - Field rules: `readable:` / `writable:` guards per attribute (a method name; it gets the record when it takes one argument).
 - Payloads: `V2::PayloadNormalization` turns ember-data linkage (`group: { data: {...} }`) into foreign keys (`group_id`), list linkage into `*_ids`, and drops attributes the user may not write (like v1). A relationship with a `method` is a sidepost and goes to Graphiti as is.
 - Filters are opt-in (`filterable: true` or `filter :name`); foreign keys are filtered as `filter[group_id]`, not `filter[group]`.
-- Pagination is on: 25 per page, at most 100. Ask totals with `stats[total]=count`.
+- Pagination is on: 25 per page, at most 100. Ask totals with `stats[total]=count`. `paginate=false` is ignored.
+- Closed by default: for a policy without a `Scope` of its own, v2 shows records only with the read permission (`V2::ApplicationResource#base_scope`), so includes never show what the user may not read. A policy that shows some records without it (your own) defines a `Scope`. v1 keeps the open default, it checks `index?` per include.
+- Includes go through the scope of the included records, and Graphiti puts them in the association: a computed attribute that reads an association gets nil when that record is hidden. Load what it needs in `resolve` instead (see `publisher`).
+- `V2::RequestGuards` refuses with a 400/409: an id in the body that is not the URL id, a malformed write body, invalid pages, includes deeper than 2, sorts on a relationship (`form.respond_until`), a blank non-text filter, null bytes. A blank text filter is left out.
+- Computed attributes are loaded per page in `resolve`, not per record (`spec/requests/v2/query_counts_spec.rb`).
 
 ## Resource Template (v2)
 ```ruby
@@ -210,4 +214,5 @@ Logs: `docker logs development-environment-alpha-1`
 - Don't authorize in v2 controllers beyond index/show: use the policy scope and the resource (so sideposts are covered)
 - Don't add a readable v2 attribute that is not public without a `readable:` guard
 - Don't forget the foreign key filter on the child when adding a v2 `has_many` (the audit and relationships spec catch it)
+- Don't compute an attribute with a query per record: load it for the page in `resolve`
 - Don't add Kaminari or graphiti_spec_helpers: v2 paginates with limit/offset, and the spec helpers do not support Graphiti 2

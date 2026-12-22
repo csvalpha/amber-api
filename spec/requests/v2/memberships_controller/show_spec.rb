@@ -6,6 +6,7 @@ describe V2::MembershipsController do
     let(:record_url) { "/v2/memberships/#{record.id}" }
     let(:record_permission) { 'membership.read' }
 
-    it_behaves_like 'a permissible model'
+    # A record outside the policy scope is not found (v1: 403)
+    it_behaves_like 'a permissible model', hidden_response: '404 Not Found'
   end
 end

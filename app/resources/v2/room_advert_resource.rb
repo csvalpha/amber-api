@@ -13,10 +13,15 @@ class V2::RoomAdvertResource < V2::ApplicationResource
     @object.cover_photo.url
   end
   attribute :author_name, :string, only: [:readable] do
-    @object.author.full_name
+    publisher(@object)&.full_name
   end
 
   belongs_to :author, resource: V2::UserResource
 
   sets_author
+
+  # author_name reads the author of every advert
+  def resolve(scope)
+    super.tap { |records| load_publishers(records) }
+  end
 end

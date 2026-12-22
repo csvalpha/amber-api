@@ -43,4 +43,31 @@ RSpec.describe 'V2 resource relationships', type: :graphiti_resource do # ruboco
       end
     end
   end
+
+  # An include shows only records the user may see on their own (show?), also when the user may
+  # read the record they are included in. The user here may only read that one resource.
+  describe 'includes of a user who may only read the resource itself' do
+    let(:resources_by_type) { self.class.resources.index_by { |resource| resource.type.to_s } }
+
+    resources.each do |resource|
+      describe resource.name do
+        let(:current_user) { create(:user, user_permission_list: ["#{resource.model.name.underscore}.read"]) }
+        let(:factory) { resource.model.name.demodulize.underscore.to_sym }
+        let(:record) { resource.model == Permission ? Permission.first : create(factory) }
+        let(:includes) { resource.sideloads.keys.join(',') }
+        let(:included) do
+          document = JSON.parse(resource.all(filter: { id: record.id.to_s }, include: includes).to_jsonapi)
+          document.fetch('included', [])
+        end
+
+        it 'includes only records the user may read' do
+          hidden = included.reject do |item|
+            included_record = resources_by_type.fetch(item['type']).model.find(item['id'])
+            Pundit.policy!(current_user, included_record).show?
+          end
+          expect(hidden.map { |item| "#{item['type']}/#{item['id']}" }).to be_empty
+        end
+      end
+    end
+  end
 end

@@ -7,7 +7,8 @@ describe V2::Form::FormsController do
     let(:record_permission) { 'form/form.read' }
     let(:user) { create(:user, user_permission_list: [record_permission]) }
 
-    it_behaves_like 'a permissible model'
+    # A record outside the policy scope is not found (v1: 403)
+    it_behaves_like 'a permissible model', hidden_response: '404 Not Found'
 
     context 'when authenticated and with permission' do
       include_context 'when authenticated' do

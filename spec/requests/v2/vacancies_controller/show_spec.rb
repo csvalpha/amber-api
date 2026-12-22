@@ -8,6 +8,7 @@ describe V2::VacanciesController do
     let(:record_url) { "/v2/vacancies/#{record.id}" }
     let(:record_permission) { 'vacancy.read' }
 
-    it_behaves_like 'a permissible model'
+    # A record outside the policy scope is not found (v1: 403)
+    it_behaves_like 'a permissible model', hidden_response: '404 Not Found'
   end
 end

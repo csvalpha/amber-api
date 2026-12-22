@@ -14,6 +14,9 @@ class V2::MailAliasResource < V2::ApplicationResource
 
   searchable :email, :description
 
+  # Like v1: only members of the moderator group (or who may update all aliases) choose it
+  requires_group_membership(:moderator_group)
+
   # The mail aliases of the groups a user is currently a member of (User#group_mail_aliases)
   filter :active_member_id, :integer do
     eq do |scope, user_ids|
