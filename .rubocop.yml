@@ -83,9 +83,6 @@ FactoryBot:
 # a model reference such as Debit::Collection would resolve to V2::Debit::Collection instead.
 Style/ClassAndModuleChildren:
   Exclude:
-    - 'app/controllers/v1/**/*'
-    - 'app/resources/v1/**/*'
-    - 'app/processors/v1/**/*'
     - 'app/controllers/v2/**/*'
     - 'app/controllers/concerns/v2/**/*'
     - 'app/resources/v2/**/*'
@@ -115,9 +112,6 @@ Style/MethodCalledOnDoEndBlock:
 
 Style/OptionHash:
   Enabled: true
-  Exclude:
-    - 'app/resources/v1/**/*'
-    - 'app/paginators/*'
 
 Style/Send:
   Enabled: true

@@ -18,13 +18,13 @@ Direct: Enter container, `cd ~/amber-api`, then run `bundle exec <cmd>`
 Config: `.rubocop.yml`
 Target: Rails 7.2, Ruby 3.3, NewCops: enable
 Disabled: HttpPositionalArguments, HasManyOrHasOneDependent, InverseOf, LexicallyScopedActionFilter, RSpec/LeadingSubject, Documentation, FrozenStringLiteralComment, GuardClause
-Modified: RSpec/NestedGroups Max:5, Style/ClassAndModuleChildren excludes v1 and v2 controllers/resources (compact `class V2::Debit::X` keeps `Debit::Collection` pointing at the model), Metrics/BlockLength excludes spec/**
+Modified: RSpec/NestedGroups Max:5, Style/ClassAndModuleChildren excludes v2 controllers/resources (compact `class V2::Debit::X` keeps `Debit::Collection` pointing at the model), Metrics/BlockLength excludes spec/**
 Exceptions: Must explain why in .rubocop.yml comments
 
 ## Structure
-Two APIs run side by side. New work goes into v2 (Graphiti); v1 (JSONAPI::Resources) is frozen for features and is removed once amber-ui and the other OAuth apps (Sofia) have switched.
+The API is v2 (Graphiti, `/v2`). v1 (JSONAPI::Resources) has been removed.
 
-OAuth (Doorkeeper) is not versioned: `/oauth/token`, `/oauth/authorize` etc., and a token works on v1 and v2. `/v1/oauth` is the old location, kept for apps that have not moved yet, and is removed together with v1.
+OAuth (Doorkeeper) is not versioned: `/oauth/token`, `/oauth/authorize` etc., not `/v2/oauth`.
 
 v2 (Graphiti, `/v2`):
 Resources: `app/resources/v2/**/*_resource.rb` extends `V2::ApplicationResource < Graphiti::Resource`
@@ -32,19 +32,19 @@ Controllers: `app/controllers/v2/**/*_controller.rb` extends `V2::ApplicationCon
 Routes: plain `resources` in the `namespace :v2` block of `config/routes.rb`
 Schema: `public/schema.json`, checked by `spec/resources/v2/schema_spec.rb`
 Tests: `spec/requests/v2/<name>_controller/*_spec.rb` (shared examples in `spec/support/behaviors`), `spec/resources/v2/*_spec.rb` type: :graphiti_resource
-Shared custom actions (v1 + v2): `app/controllers/concerns/*_actions.rb`
+Custom member actions: `app/controllers/concerns/*_actions.rb`
 
-v1 (legacy, `/v1`): `app/resources/v1/*.rb` extends `V1::ApplicationResource < JSONAPI::Resource`, tests in `spec/resources/v1` and `spec/requests/v1`
+Outside v2: `IcalController` (`/ical/activities`, the calendar feed) and `CoffeeController` extend the plain `ApplicationController`; `V2::DailyVersesController` does too, it is not a JSON:API resource
 
 Factories: `spec/factories/*.rb` use FactoryBot + Faker
 
 ## How v2 works
-- Authorization: Pundit policies, unchanged. Index/show are authorized in `V2::ApplicationController`; which records are visible (including includes) comes from the policy scope in `V2::ApplicationResource#base_scope`; create/update/destroy are authorized in the resource, so sideposted records are too. A record outside the scope is a 404 (v1: 403).
+- Authorization: Pundit policies, unchanged. Index/show are authorized in `V2::ApplicationController`; which records are visible (including includes) comes from the policy scope in `V2::ApplicationResource#base_scope`; create/update/destroy are authorized in the resource, so sideposted records are too. A record outside the scope is a 404.
 - Field rules: `readable:` / `writable:` guards per attribute (a method name; it gets the record when it takes one argument).
-- Payloads: `V2::PayloadNormalization` turns ember-data linkage (`group: { data: {...} }`) into foreign keys (`group_id`), list linkage into `*_ids`, and drops attributes the user may not write (like v1). A relationship with a `method` is a sidepost and goes to Graphiti as is.
+- Payloads: `V2::PayloadNormalization` turns ember-data linkage (`group: { data: {...} }`) into foreign keys (`group_id`), list linkage into `*_ids`, and drops attributes the user may not write. A relationship with a `method` is a sidepost and goes to Graphiti as is.
 - Filters are opt-in (`filterable: true` or `filter :name`); foreign keys are filtered as `filter[group_id]`, not `filter[group]`.
 - Pagination is on: 25 per page, at most 100. Ask totals with `stats[total]=count`. `paginate=false` is ignored.
-- Closed by default: for a policy without a `Scope` of its own, v2 shows records only with the read permission (`V2::ApplicationResource#base_scope`), so includes never show what the user may not read. A policy that shows some records without it (your own) defines a `Scope`. v1 keeps the open default, it checks `index?` per include.
+- Closed by default: for a policy without a `Scope` of its own, v2 shows records only with the read permission (`V2::ApplicationResource#base_scope`), so includes never show what the user may not read. A policy that shows some records without it (your own) defines a `Scope`.
 - Includes go through the scope of the included records, and Graphiti puts them in the association: a computed attribute that reads an association gets nil when that record is hidden. Load what it needs in `resolve` instead (see `publisher`).
 - `V2::RequestGuards` refuses with a 400/409: an id in the body that is not the URL id, a malformed write body, null bytes. A link to a record that does not exist is a 404 (`V2::PayloadNormalization`).
 - `V2::QueryGuards` refuses with a 400: query parameters of the wrong shape (`filter=5`, `sort[]=id`, lists), invalid pages, includes deeper than 2 (also on writes), sorts on a relationship (`form.respond_until`), an operator a custom filter does not define, a blank non-text filter. A blank text filter is left out.
@@ -128,48 +128,6 @@ RSpec.describe V2::ModelResource, type: :graphiti_resource do
 end
 ```
 
-## Resource Template (v1, legacy)
-```ruby
-# app/resources/v1/model_resource.rb
-class V1::ModelResource < V1::ApplicationResource
-  attributes :attr1, :attr2
-  has_one :user
-  has_many :items
-  filter :field
-  
-  def self.creatable_fields(context)
-    %i[attr1 attr2]
-  end
-  
-  def self.updatable_fields(context)
-    creatable_fields(context)
-  end
-  
-  def self.searchable_fields
-    %i[attr1 attr2]
-  end
-end
-```
-
-## Test Template (v1, legacy)
-```ruby
-# spec/resources/v1/model_resource_spec.rb
-require 'rails_helper'
-
-RSpec.describe V1::ModelResource, type: :resource do
-  let(:user) { create(:user) }
-  let(:context) { { user: } }
-
-  describe '#creatable_fields' do
-    it { expect(described_class.creatable_fields(context)).to match_array(%i[attr1 attr2]) }
-  end
-
-  describe '#updatable_fields' do
-    it { expect(described_class.updatable_fields(context)).to match_array(%i[attr1 attr2]) }
-  end
-end
-```
-
 ## Factory Template
 ```ruby
 # spec/factories/models.rb
@@ -184,7 +142,6 @@ end
 
 ## Test What
 Resources (v2): readable/writable guards per role, filters, sorts, relationships (`spec/resources/v2/relationships_spec.rb` covers every resource), write hooks
-Resources (v1): creatable_fields, updatable_fields, fetchable_fields, searchable_fields, filters, relationships, attributes, permissions
 Models: validations, associations, scopes, methods, callbacks
 Controllers: auth, Pundit policies, response codes, response body, error handling
 
@@ -213,7 +170,6 @@ Logs: `docker logs development-environment-alpha-1`
 - Don't over-engineer
 - Don't use `_context` param if unused (keep it for consistency)
 - Do use existing patterns from ApplicationResource for permissions
-- Don't add features to v1; build them in v2
 - Don't authorize in v2 controllers beyond index/show: use the policy scope and the resource (so sideposts are covered)
 - Don't add a readable v2 attribute that is not public without a `readable:` guard
 - Don't forget the foreign key filter on the child when adding a v2 `has_many` (the audit and relationships spec catch it)

@@ -1,4 +1,4 @@
-# v2 answers 404 for a record outside the policy scope, v1 answered 403
+# hidden_response: '404 Not Found' for a single record outside the policy scope, 403 for the other actions
 shared_examples 'a permissible model' do |hidden_response: '403 Forbidden'|
   let(:request) { get(record_url) }
 

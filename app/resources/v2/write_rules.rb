@@ -1,4 +1,4 @@
-# Rules for writes that a resource declares in one line, like v1 checked them in its policies:
+# Rules for writes that a resource declares in one line:
 #   sets_author                                  author = current user on create
 #   requires_group_membership                    only group members may use the group
 #   requires_own :response                       only your own response takes an answer
@@ -13,10 +13,10 @@ module V2::WriteRules
       end
     end
 
-    # Only members of the group may place a record in it, unless they may update all records (like v1).
+    # Only members of the group may place a record in it, unless they may update all records.
     # The group is in the given relationship, e.g. requires_group_membership(:moderator_group).
     # With on_change: true only when the group is chosen, so an owner who left the group can still
-    # edit the record (forms, like v1).
+    # edit the record (forms).
     def requires_group_membership(relationship = :group, on_change: false)
       foreign_key = model.reflect_on_association(relationship).foreign_key
       before_save do |record|

@@ -1,4 +1,4 @@
-# Account actions of users, shared by the v1 and v2 API.
+# Account actions of users.
 # The including controller defines set_model, and lets activate_account and reset_password
 # through without an access token.
 module UserActions # rubocop:disable Metrics/ModuleLength

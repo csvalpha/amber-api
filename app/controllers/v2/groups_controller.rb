@@ -33,7 +33,7 @@ class V2::GroupsController < V2::ApplicationController
     end
   end
 
-  # Like v1: what the current user may read of a user who shares nothing with them
+  # What the current user may read of a user who shares nothing with them
   def readable_user_attributes
     resource = V2::UserResource.new
     user = User.new

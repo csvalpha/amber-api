@@ -17,10 +17,6 @@ class PhotoPolicy < ApplicationPolicy
     true
   end
 
-  def get_related_resources?
-    index?
-  end
-
   def show?
     scope.exists?(id: record.id)
   end

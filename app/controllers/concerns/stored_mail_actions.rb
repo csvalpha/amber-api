@@ -1,4 +1,4 @@
-# Moderation actions of stored mails, shared by the v1 and v2 API.
+# Moderation actions of stored mails.
 # The including controller defines set_model and limit_error.
 module StoredMailActions
   extend ActiveSupport::Concern

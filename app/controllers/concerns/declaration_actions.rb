@@ -1,4 +1,4 @@
-# Member actions of declarations, shared by the v1 and v2 API.
+# Member actions of declarations.
 # The including controller defines set_model and render_model_errors(model).
 module DeclarationActions
   extend ActiveSupport::Concern

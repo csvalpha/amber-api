@@ -1,4 +1,4 @@
-# Member actions of groups, shared by the v1 and v2 API.
+# Member actions of groups.
 # The including controller defines set_model.
 module GroupActions
   extend ActiveSupport::Concern

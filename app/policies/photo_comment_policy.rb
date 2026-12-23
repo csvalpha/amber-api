@@ -15,12 +15,4 @@ class PhotoCommentPolicy < ApplicationPolicy
   def show?
     scope.exists?(id: record.id)
   end
-
-  def create_with_photo?(_photo)
-    true
-  end
-
-  def replace_photo?(_photo)
-    true
-  end
 end

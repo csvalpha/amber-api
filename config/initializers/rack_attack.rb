@@ -6,9 +6,9 @@ module Rack
     # Key: "rack::attack:#{Time.now.to_i/:period}:req/ip:#{req.ip}"
     throttle('req/ip', limit: 500, period: 5.minutes, &:ip)
 
-    # The token endpoint of OAuth: /oauth/token and the old /v1/oauth/token, also with a format
-    # (/oauth/token.json, any text after the dot) or a trailing slash, which Rails routes to the same action
-    LOGIN_PATH = %r{\A(/v1)?/oauth/token(\.[^/]+)?/?\z}
+    # The token endpoint of OAuth: /oauth/token, also with a format (/oauth/token.json,
+    # any text after the dot) or a trailing slash, which Rails routes to the same action
+    LOGIN_PATH = %r{\A/oauth/token(\.[^/]+)?/?\z}
 
     # Throttle POST requests to /oauth/token by IP address
     #

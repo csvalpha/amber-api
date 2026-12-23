@@ -1,16 +1,16 @@
-# Makes a write payload as amber-ui (ember-data) sends it acceptable for Graphiti, like v1 did:
+# Makes a write payload as amber-ui (ember-data) sends it acceptable for Graphiti:
 #
 # 1. A relationship without a `method` is plain linkage, not a sidepost. Graphiti would treat it as
 #    an update of the related record, so it becomes a foreign key attribute instead:
 #    `group: { data: { type: 'groups', id: 1 } }` becomes `group_id: 1` and
 #    `permissions: { data: [{ type: 'permissions', id: 1 }] }` becomes `permission_ids: [1]`.
-#    A relationship sent with a `method` (sideposting) is left alone. Like in v1, relationships are
+#    A relationship sent with a `method` (sideposting) is left alone. Relationships are
 #    the only way to link records: a foreign key sent as an attribute (`group_id`) is dropped.
 # 2. ember-data sends every attribute, including read-only ones such as `created_at`. Graphiti
-#    rejects those with a 400, so attributes this user may not write are dropped, like v1 did.
+#    rejects those with a 400, so attributes this user may not write are dropped.
 #    Whether an attribute is writable comes from the resource (`writable:` and its guards).
-# 3. Records get their id from the database: an id sent with a create is dropped, like v1 did.
-# 4. A linked record that does not exist is a 404, like v1 (a foreign key would make it a 500, and
+# 3. Records get their id from the database: an id sent with a create is dropped.
+# 4. A linked record that does not exist is a 404 (a foreign key would make it a 500, and
 #    without one the record would point at nothing). Only for links this user may write: ember-data
 #    also sends the author, whose account may be deleted.
 module V2::PayloadNormalization

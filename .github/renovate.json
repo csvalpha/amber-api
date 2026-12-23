@@ -9,12 +9,6 @@
   },
   "packageRules": [
     {
-      "description": "jsonapi-resources 0.x minor bumps are breaking; keep them out of the grouped bundler PR",
-      "matchPackageNames": ["jsonapi-resources"],
-      "groupName": "jsonapi-resources",
-      "groupSlug": "jsonapi-resources"
-    },
-    {
       "description": "Keep Rails minor and patch updates out of the grouped bundler PR; majors already get their own Ruby on Rails PR",
       "matchPackageNames": ["rails"],
       "matchUpdateTypes": ["minor", "patch"],

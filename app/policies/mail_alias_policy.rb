@@ -8,20 +8,4 @@ class MailAliasPolicy < ApplicationPolicy
       scope.where(user:).or(scope.where(group_id: Group.active_groups_for_user(user).select(:id)))
     end
   end
-
-  def create_with_group?(_group)
-    true
-  end
-
-  def replace_group?(_group)
-    true
-  end
-
-  def create_with_user?(_user)
-    true
-  end
-
-  def replace_user?(_user)
-    true
-  end
 end

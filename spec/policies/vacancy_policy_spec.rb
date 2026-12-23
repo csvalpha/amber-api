@@ -21,12 +21,4 @@ RSpec.describe VacancyPolicy, type: :policy do
       it { expect(policy).to permit(user, build_stubbed(:vacancy)) }
     end
   end
-
-  describe '#create_with_group?' do
-    it { expect(policy.new(nil, nil).create_with_group?(nil)).to be true }
-  end
-
-  describe '#replace_group?' do
-    it { expect(policy.new(nil, nil).replace_group?(nil)).to be true }
-  end
 end

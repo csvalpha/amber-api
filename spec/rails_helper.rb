@@ -62,10 +62,6 @@ RSpec.configure do |config|
 
   config.include Rack::Test::Methods, type: :request
 
-  config.before :each, type: :request, version: 1 do
-    header('Accept', 'application/vnd.api+json')
-  end
-
   config.include Requests::JsonHelpers, type: :request
 
   config.after(:all) do

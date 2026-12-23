@@ -8,7 +8,7 @@ describe Rack::Attack do
     described_class.throttles.fetch(throttle).block.call(described_class::Request.new(env))
   end
 
-  %w[/oauth/token /v1/oauth/token /oauth/token.json /oauth/token.a-b /oauth/token/].each do |path|
+  %w[/oauth/token /oauth/token.json /oauth/token.a-b /oauth/token/].each do |path|
     it "counts logins on #{path} per IP and per username" do
       expect([discriminator('logins/ip', path), discriminator('logins/username', path)]).to eq(%w[10.0.0.1 jan])
     end

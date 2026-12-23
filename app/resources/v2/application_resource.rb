@@ -37,7 +37,7 @@ class V2::ApplicationResource < Graphiti::Resource
     name.delete_prefix('V2::').delete_suffix('Resource').safe_constantize
   end
 
-  # Adds filter[search], matching every word against any of the given columns (like v1). A blank
+  # Adds filter[search], matching every word against any of the given columns. A blank
   # search matches everything; % and _ are matched as themselves, not as wildcards.
   def self.searchable(*fields)
     filter :search, :string, single: true do
@@ -62,7 +62,7 @@ class V2::ApplicationResource < Graphiti::Resource
   end
 
   # Creating a record that exists but is (soft) deleted restores that record instead, because a
-  # unique index would refuse a new one (e.g. answering a form question again, like v1).
+  # unique index would refuse a new one (e.g. answering a form question again).
   # The block gets the attributes of the create and returns the deleted record to restore, if any.
   class_attribute :deleted_record_finder, instance_writer: false
 
@@ -71,7 +71,7 @@ class V2::ApplicationResource < Graphiti::Resource
   end
 
   # Reads (and the includes of any request) are limited to the policy scope. Updates and deletes
-  # find any record and are authorized by the policy instead (update? / destroy?), like v1.
+  # find any record and are authorized by the policy instead (update? / destroy?).
   def base_scope
     return model.all if %i[update destroy].include?(current_action)
     return model.none unless policy_scope_or_read_permission?
@@ -101,10 +101,10 @@ class V2::ApplicationResource < Graphiti::Resource
 
   delegate :current_user, to: :context
 
-  # The group a record is published by, or else its author: public, like in v1 (author_name).
+  # The group a record is published by, or else its author: public (author_name).
   # Loaded for a page at once by load_publishers, in a list of its own: Graphiti puts included
   # records in the association, without the ones hidden from this user.
-  # A deleted group falls back to the author, like v1.
+  # A deleted group falls back to the author.
   def publisher(record)
     publishers.fetch(record.id) { (record.try(:group_id) && record.group) || record.author }
   end
@@ -135,8 +135,7 @@ class V2::ApplicationResource < Graphiti::Resource
   private
 
   # A policy without a Scope of its own (ApplicationPolicy::Scope#resolve returns everything) is
-  # closed in v2: only who may read the model sees its records. v1 checked index? on every include
-  # instead, so there such a scope stays open.
+  # closed: only who may read the model sees its records.
   def policy_scope_or_read_permission?
     scope_class = Pundit::PolicyFinder.new(model).scope!
     scope_class.instance_method(:resolve).owner != ApplicationPolicy::Scope ||

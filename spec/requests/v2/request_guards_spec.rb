@@ -69,7 +69,7 @@ describe 'V2 request guards', :aggregate_failures, version: 2 do
   describe 'a link to a record that does not exist' do
     let(:article) { create(:article, author: user) }
 
-    it 'is not found, like v1' do
+    it 'is not found' do
       put("/v2/articles/#{article.id}", data: { id: article.id, type: 'articles',
                                                 relationships: { group: { data: { id: '999999', type: 'groups' } } } })
       expect(last_response).to have_http_status(:not_found)

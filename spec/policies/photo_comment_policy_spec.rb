@@ -5,14 +5,6 @@ RSpec.describe PhotoCommentPolicy, type: :policy do
 
   let(:user) { build(:user) }
 
-  describe '#create_with_photo?' do
-    it { expect(policy.create_with_photo?(nil)).to be true }
-  end
-
-  describe '#replace_photo?' do
-    it { expect(policy.replace_photo?(nil)).to be true }
-  end
-
   describe PhotoCommentPolicy::Scope do
     subject(:comments) { described_class.new(user, PhotoComment).resolve }
 

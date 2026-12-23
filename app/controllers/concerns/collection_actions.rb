@@ -1,4 +1,4 @@
-# Member actions of debit collections, shared by the v1 and v2 API.
+# Member actions of debit collections.
 # The including controller defines set_model and render_model_errors(model).
 module CollectionActions
   extend ActiveSupport::Concern

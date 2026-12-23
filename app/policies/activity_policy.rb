@@ -21,22 +21,6 @@ class ActivityPolicy < ApplicationPolicy
     user_is_owner? || super
   end
 
-  def create_with_form?(_form)
-    true
-  end
-
-  def replace_form?(_form)
-    true
-  end
-
-  def create_with_group?(_group)
-    true
-  end
-
-  def replace_group?(_group)
-    true
-  end
-
   private
 
   def user_is_owner?

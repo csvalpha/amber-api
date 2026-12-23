@@ -17,13 +17,5 @@ module Debit
     def show?
       scope.exists?(id: record.id)
     end
-
-    def create_with_user?(_user)
-      true
-    end
-
-    def replace_user?(_user)
-      true
-    end
   end
 end

@@ -8,10 +8,10 @@ describe V2::VacanciesController do
     let(:record_url) { "/v2/vacancies/#{record.id}" }
     let(:record_permission) { 'vacancy.read' }
 
-    # A record outside the policy scope is not found (v1: 403)
+    # A record outside the policy scope is not found
     it_behaves_like 'a permissible model', hidden_response: '404 Not Found'
 
-    # Vacancies have no foreign key to groups, so the group can be gone (v1 falls back to the author)
+    # Vacancies have no foreign key to groups, so the group can be gone: it falls back to the author
     context 'when the group was deleted' do
       include_context 'when authenticated' do
         let(:user) { create(:user, user_permission_list: [record_permission]) }

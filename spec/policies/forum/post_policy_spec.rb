@@ -7,14 +7,6 @@ RSpec.describe Forum::PostPolicy, type: :policy do
   let(:thread) { build_stubbed(:thread) }
   let(:closed_thread) { build_stubbed(:thread, :closed) }
 
-  describe '#create_with_thread?' do
-    it { expect(policy.new(nil, nil).create_with_thread?(nil)).to be true }
-  end
-
-  describe '#replace_author?' do
-    it { expect(policy.new(nil, nil).replace_thread?(nil)).to be true }
-  end
-
   permissions :create?, :update? do
     it { expect(policy).not_to permit(user, build_stubbed(:post, thread:)) }
 
