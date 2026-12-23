@@ -75,6 +75,21 @@ describe 'V2 request guards', :aggregate_failures, version: 2 do
       expect(last_response).to have_http_status(:not_found)
       expect(article.reload.group_id).not_to eq(999_999)
     end
+
+    context 'when the user may not write the link, like the deleted author of a vacancy' do
+      let(:user) { create(:user, user_permission_list: %w[vacancy.update]) }
+      let(:vacancy) { create(:vacancy) }
+      let(:relationships) { { author: { data: { id: vacancy.author_id, type: 'users' } } } }
+
+      before { vacancy.author.update_columns(deleted_at: Time.zone.now) } # rubocop:disable Rails/SkipsModelValidations
+
+      it 'ignores the link and saves the rest' do
+        put("/v2/vacancies/#{vacancy.id}",
+            data: { id: vacancy.id, type: 'vacancies', attributes: { title: 'Changed' }, relationships: })
+        expect(last_response).to have_http_status(:ok)
+        expect(vacancy.reload.title).to eq('Changed')
+      end
+    end
   end
 
   describe 'query parameters of the wrong shape' do

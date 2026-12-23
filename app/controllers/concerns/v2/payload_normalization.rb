@@ -11,7 +11,8 @@
 #    Whether an attribute is writable comes from the resource (`writable:` and its guards).
 # 3. Records get their id from the database: an id sent with a create is dropped, like v1 did.
 # 4. A linked record that does not exist is a 404, like v1 (a foreign key would make it a 500, and
-#    without one the record would point at nothing).
+#    without one the record would point at nothing). Only for links this user may write: ember-data
+#    also sends the author, whose account may be deleted.
 module V2::PayloadNormalization
   extend ActiveSupport::Concern
 
@@ -26,8 +27,9 @@ module V2::PayloadNormalization
       data[:attributes] = ActionController::Parameters.new({})
     end
     remove_foreign_keys(data[:attributes])
-    relationships_to_foreign_keys(data)
+    links = relationships_to_foreign_keys(data)
     remove_unwritable_attributes(data)
+    ensure_links_exist(links, data)
   end
 
   def remove_foreign_keys(attributes)
@@ -38,23 +40,23 @@ module V2::PayloadNormalization
     names.each { |name| attributes.delete(name) }
   end
 
+  # Returns the foreign key of each link, by relationship name
   def relationships_to_foreign_keys(data)
     relationships = data[:relationships]
-    return unless relationships.is_a?(ActionController::Parameters)
+    return {} unless relationships.is_a?(ActionController::Parameters)
 
-    relationships.keys.reject { |name| sidepost?(relationships[name]) }.each do |name|
-      link(data[:attributes], name, relationships.delete(name).try(:[], :data))
-    end
+    names = relationships.keys.reject { |name| sidepost?(relationships[name]) }
+    links = names.index_with { |name| link(data[:attributes], name, relationships.delete(name).try(:[], :data)) }
     data.delete(:relationships) if relationships.empty?
+    links.compact
   end
 
   def link(attributes, name, linkage)
     key = foreign_key_for(name, linkage)
     return unless key
 
-    ids = linkage_ids(linkage)
-    ensure_linked_records_exist(name, ids)
-    attributes[key] = ids
+    attributes[key] = linkage_ids(linkage)
+    key
   end
 
   def sidepost?(relationship)
@@ -66,6 +68,10 @@ module V2::PayloadNormalization
 
     sideload = resource_class.sideload(name.to_sym)
     sideload.foreign_key if sideload&.type == :belongs_to
+  end
+
+  def ensure_links_exist(links, data)
+    links.each { |name, key| ensure_linked_records_exist(name, data[:attributes][key]) }
   end
 
   def ensure_linked_records_exist(name, ids)
