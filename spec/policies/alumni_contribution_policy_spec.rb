@@ -6,7 +6,13 @@ RSpec.describe AlumniContributionPolicy, type: :policy do
   let(:user) { build_stubbed(:user) }
   let(:record) { build_stubbed(:alumni_contribution) }
 
-  permissions :index?, :show? do
+  # Every user may list contributions, the scope only shows their own (AlumniContributionPolicy::Scope)
+  permissions :index? do
+    it { expect(policy).to permit(user, AlumniContribution) }
+    it { expect(policy).not_to permit(nil, AlumniContribution) }
+  end
+
+  permissions :show? do
     describe 'when record is not owned and without permission' do
       it { expect(policy).not_to permit(user, record) }
     end

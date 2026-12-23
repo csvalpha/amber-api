@@ -1,6 +1,17 @@
 class AlumniContributionPolicy < ApplicationPolicy
+  class Scope < ApplicationPolicy::Scope
+    # Without the read permission you only see your own contribution
+    def resolve
+      return scope if user_can_read?
+      return scope.none unless user
+
+      scope.where(user:)
+    end
+  end
+
+  # Every user may list, the scope limits it to their own contribution
   def index?
-    user_can_read?
+    user.present?
   end
 
   def show?

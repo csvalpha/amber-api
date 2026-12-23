@@ -6,11 +6,15 @@ module Rack
     # Key: "rack::attack:#{Time.now.to_i/:period}:req/ip:#{req.ip}"
     throttle('req/ip', limit: 500, period: 5.minutes, &:ip)
 
+    # The token endpoint of OAuth: /oauth/token and the old /v1/oauth/token, also with a format
+    # (/oauth/token.json, any text after the dot) or a trailing slash, which Rails routes to the same action
+    LOGIN_PATH = %r{\A(/v1)?/oauth/token(\.[^/]+)?/?\z}
+
     # Throttle POST requests to /oauth/token by IP address
     #
     # Key: "rack::attack:#{Time.now.to_i/:period}:logins/ip:#{req.ip}"
     throttle('logins/ip', limit: 5, period: 20.seconds) do |req|
-      req.ip if req.path == '/oauth/token'
+      req.ip if req.path.match?(LOGIN_PATH)
     end
 
     # Throttle POST requests to /oauth/token by username param
@@ -22,7 +26,7 @@ module Rack
     # denied, but that's not very common and shouldn't happen to you. (Knock
     # on wood!)
     throttle('logins/username', limit: 5, period: 20.seconds) do |req|
-      req.params['username'].presence if req.path == '/oauth/token'
+      req.params['username'].presence if req.path.match?(LOGIN_PATH)
     end
 
     self.throttled_responder = lambda do |req|
