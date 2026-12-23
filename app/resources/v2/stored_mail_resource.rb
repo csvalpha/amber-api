@@ -4,7 +4,7 @@ class V2::StoredMailResource < V2::ApplicationResource
   attribute :subject, :string, only: [:readable]
   attribute :plain_body, :string, only: [:readable]
   attribute :attachments, :array, only: [:readable] do
-    # simplecov:disable (the stored mail factory has no attachments, like in v1)
+    # simplecov:disable (the stored mail factory has no attachments)
     @object.inbound_email.mail.attachments.map do |attachment|
       { name: attachment.filename, size: attachment.to_s.bytesize }
     end

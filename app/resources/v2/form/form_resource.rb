@@ -21,7 +21,7 @@ class V2::Form::FormResource < V2::ApplicationResource
 
   sets_author
   # The members of the group own the form (Form::Form#owners), so only they may choose it. An author
-  # who left the group may still edit the form, like v1.
+  # who left the group may still edit the form.
   requires_group_membership on_change: true
 
   def resolve(scope)

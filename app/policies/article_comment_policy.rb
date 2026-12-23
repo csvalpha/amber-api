@@ -16,12 +16,4 @@ class ArticleCommentPolicy < ApplicationPolicy
   def show?
     scope.exists?(id: record.id)
   end
-
-  def create_with_article?(_article)
-    true
-  end
-
-  def replace_article?(_article)
-    true
-  end
 end

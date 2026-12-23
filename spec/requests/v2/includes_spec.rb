@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 # An include shows only what the user may read on its own (the policy scope of the included records),
-# not everything related to a record the user may read. v1 refused such an include with a 403.
+# not everything related to a record the user may read.
 describe 'V2 includes', :aggregate_failures, version: 2 do
   def included_types
     last_json.fetch('included', []).pluck('type').uniq

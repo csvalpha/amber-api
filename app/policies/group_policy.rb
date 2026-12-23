@@ -13,12 +13,4 @@ class GroupPolicy < ApplicationPolicy
 
     record.declarations_allowed? && scope.active_groups_for_user(user).exists?(record.id)
   end
-
-  def create_with_permissions?(_permissions)
-    true
-  end
-
-  def replace_permissions?(_permissions)
-    true
-  end
 end

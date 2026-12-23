@@ -12,14 +12,6 @@ module Forum
       user.permission?(:update, record.thread) && super
     end
 
-    def create_with_thread?(_thread)
-      true
-    end
-
-    def replace_thread?(_thread)
-      true
-    end
-
     private
 
     def user_is_author?

@@ -83,12 +83,4 @@ RSpec.describe GroupPolicy, type: :policy do
       it { expect(policy).to permit(user, group) }
     end
   end
-
-  describe '#create_with_permissions?' do
-    it { expect(policy.new(nil, nil).create_with_permissions?(nil)).to be true }
-  end
-
-  describe '#replace_permissions?' do
-    it { expect(policy.new(nil, nil).replace_permissions?(nil)).to be true }
-  end
 end

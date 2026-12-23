@@ -8,14 +8,6 @@ module Form
       owner? || super
     end
 
-    def create_with_form?(_form)
-      true
-    end
-
-    def replace_form?(_form)
-      true
-    end
-
     private
 
     def owner?

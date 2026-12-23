@@ -5,6 +5,37 @@ RSpec.describe UserPolicy, type: :policy do
 
   let(:user) { build_stubbed(:user) }
 
+  describe UserPolicy::Scope do
+    subject(:resolved) { described_class.new(user_or_application, User.all).resolve }
+
+    let!(:sharing_user) { create(:user, allow_sofia_sharing: true) }
+    let!(:other_user) { create(:user, allow_sofia_sharing: false) }
+
+    context 'when there is a user' do
+      let(:user_or_application) { user }
+
+      it { expect(resolved).to include(sharing_user, other_user) }
+    end
+
+    context 'when the application is Sofia' do
+      let(:user_or_application) { Doorkeeper::Application.new(scopes: 'sofia') }
+
+      it { expect(resolved).to contain_exactly(sharing_user) }
+    end
+
+    context 'when it is another application' do
+      let(:user_or_application) { Doorkeeper::Application.new }
+
+      it { expect(resolved).to be_empty }
+    end
+
+    context 'when not logged in' do
+      let(:user_or_application) { nil }
+
+      it { expect(resolved).to be_empty }
+    end
+  end
+
   permissions :index? do
     describe 'when authenticated' do
       it { expect(policy).to permit(user, create(:user)) }
@@ -47,13 +78,5 @@ RSpec.describe UserPolicy, type: :policy do
 
       it { expect(policy).to permit(permitted_user, user) }
     end
-  end
-
-  describe '#create_with_user_permissions?' do
-    it { expect(policy.new(nil, nil).create_with_user_permissions?(nil)).to be true }
-  end
-
-  describe '#replace_user_permissions?' do
-    it { expect(policy.new(nil, nil).replace_user_permissions?(nil)).to be true }
   end
 end

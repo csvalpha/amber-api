@@ -47,14 +47,6 @@ class UserPolicy < ApplicationPolicy
     create?
   end
 
-  def create_with_user_permissions?(_permissions)
-    true
-  end
-
-  def replace_user_permissions?(_permissions)
-    true
-  end
-
   private
 
   def me?

@@ -18,20 +18,4 @@ RSpec.describe PhotoTagPolicy, type: :policy do
       it { expect(policy).to permit(user, build(:photo_tag, tagged_user: user)) }
     end
   end
-
-  describe '#create_with_photo?' do
-    it { expect(policy.new(nil, nil).create_with_photo?(nil)).to be true }
-  end
-
-  describe '#replace_photo?' do
-    it { expect(policy.new(nil, nil).replace_photo?(nil)).to be true }
-  end
-
-  describe '#create_with_tagged_user?' do
-    it { expect(policy.new(nil, nil).create_with_tagged_user?(nil)).to be true }
-  end
-
-  describe '#replace_tagged_user?' do
-    it { expect(policy.new(nil, nil).replace_tagged_user?(nil)).to be true }
-  end
 end

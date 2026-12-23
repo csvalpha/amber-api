@@ -1,7 +1,6 @@
 require 'rails_helper'
 
-# /v2/daily_verses is served by the v1 controller, it is not a JSON:API resource
-describe V1::DailyVersesController do
+describe V2::DailyVersesController do
   describe 'GET /daily_verses', version: 2 do
     let(:memory_store) { ActiveSupport::Cache.lookup_store(:memory_store) }
     let(:cache) { Rails.cache }

@@ -1,4 +1,4 @@
-# Which fields of a user are visible and editable depends on who asks (the same rules as v1):
+# Which fields of a user are visible and editable depends on who asks:
 # - everyone sees the name, username and avatar
 # - the user themselves and user managers see the account settings and preferences
 # - personal details (email, address, ...) follow the user's user_details_sharing_preference

@@ -1,4 +1,4 @@
-# Member actions of photo albums, shared by the v1 and v2 API.
+# Member actions of photo albums.
 # The including controller defines set_model.
 module PhotoAlbumActions
   extend ActiveSupport::Concern

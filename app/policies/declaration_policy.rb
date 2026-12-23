@@ -54,24 +54,6 @@ class DeclarationPolicy < ApplicationPolicy
     treasurer?(:update) && record.settleable?
   end
 
-  # Only the treasurer can declare for another member (see V1::DeclarationResource.creatable_fields)
-  def create_with_user?(_user)
-    treasurer?(:update)
-  end
-
-  def create_with_group?(_group)
-    true
-  end
-
-  # Defining these replaces the update? check on the relationship endpoints, so they repeat it
-  def replace_group?(_group)
-    update?
-  end
-
-  def remove_group?
-    update?
-  end
-
   def receipt?
     show?
   end

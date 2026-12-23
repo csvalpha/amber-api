@@ -1,4 +1,4 @@
-# Authentication and error reporting shared by the v1 (JSONAPI::Resources) and v2 (Graphiti) API
+# Authentication and error reporting, shared by V2::ApplicationController and the endpoints outside the versioned API
 module ApiAuthentication
   extend ActiveSupport::Concern
   # Included as a dependency, so the public pundit_user below wins over Pundit's protected one

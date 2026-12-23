@@ -6,7 +6,7 @@ describe V2::Debit::CollectionsController do
     let(:record_url) { "/v2/debit/collections/#{record.id}" }
     let(:record_permission) { 'debit/collection.read' }
 
-    # A record outside the policy scope is not found (v1: 403)
+    # A record outside the policy scope is not found
     it_behaves_like 'a permissible model', hidden_response: '404 Not Found'
 
     describe 'cap summary' do
