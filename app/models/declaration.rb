@@ -47,17 +47,18 @@ class Declaration < ApplicationRecord
     FiscalYear.of(purchase_date)
   end
 
-  # Settled on collections plus what the treasurer paid out by hand (e.g. a bank transfer)
-  def paid_amount
-    manually_paid_amount - transactions.sum(:amount)
+  # Settled on collections plus what the treasurer paid out by hand (e.g. a bank transfer).
+  # The sum of the transactions can be given, for a list of declarations (V2::DeclarationResource).
+  def paid_amount(transaction_total = transactions.sum(:amount))
+    manually_paid_amount - transaction_total
   end
 
   def settleable?
     approved? || partially_paid?
   end
 
-  def open_amount
-    paid_by_alpha? ? 0 : amount - paid_amount
+  def open_amount(paid = paid_amount)
+    paid_by_alpha? ? 0 : amount - paid
   end
 
   # A declaration paid by Alpha is settled right away, so it needs no mandate to pay back on

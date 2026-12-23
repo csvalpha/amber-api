@@ -146,12 +146,12 @@ RSpec.describe V1::UserResource, type: :resource do
     end
     let(:permissible_fields) do
       %i[first_name last_name_prefix last_name birthday
-         user_permissions login_enabled]
+         user_permissions sidekiq_access login_enabled]
     end
     let(:current_user_fields) do
       %i[otp_required password user_details_sharing_preference allow_sofia_sharing
          info_in_almanak ifes_data_sharing_preference picture_publication_preference
-         sidekiq_access setup_complete]
+         setup_complete]
     end
 
     context 'when without permission' do

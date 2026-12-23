@@ -22,9 +22,8 @@ describe V1::UsersController do
                          info_in_almanak almanak_subscription_preference
                          digtus_subscription_preference emergency_contact
                          emergency_number ifes_data_sharing_preference
-                         user_details_sharing_preference trailer_drivers_license
-                         sidekiq_access],
-                      %i[first_name last_name_prefix last_name birthday], :ok do
+                         user_details_sharing_preference trailer_drivers_license],
+                      %i[first_name last_name_prefix last_name birthday sidekiq_access], :ok do
         let(:override_attrs) do
           { last_name_prefix: '_',
             picture_publication_preference: 'always_ask',

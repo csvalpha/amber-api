@@ -89,13 +89,13 @@ class V1::UserResource < V1::ApplicationResource # rubocop:disable Metrics/Class
       attributes += %i[otp_required password
                        user_details_sharing_preference allow_sofia_sharing
                        picture_publication_preference info_in_almanak
-                       ifes_data_sharing_preference ical_categories sidekiq_access
-                       setup_complete]
+                       ifes_data_sharing_preference ical_categories setup_complete]
     end
 
     if user_can_create_or_update?(context)
+      # sidekiq_access opens the Sidekiq dashboard (job arguments, retry, delete): only user managers grant it
       attributes += %i[first_name last_name_prefix last_name birthday
-                       user_permissions]
+                       user_permissions sidekiq_access]
       attributes += [:login_enabled] unless me?(context)
     end
     attributes
