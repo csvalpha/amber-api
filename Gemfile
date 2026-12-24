@@ -27,7 +27,7 @@ gem 'paranoia', '~> 3.1'
 gem 'pg', '~> 1.7', '>= 1.7.1'
 gem 'phonelib', '~> 0.11', '>= 0.11.2'
 gem 'prawn', '~> 2.5'
-gem 'puma', '~> 7.2', '>= 7.2.4'
+gem 'puma', '~> 8.2', '>= 8.2.1'
 gem 'pundit', '~> 2.5', '>= 2.5.2'
 # jsonapi-resources is not compatible with rack 3.1 (deprecated :unprocessable_entity status)
 gem 'rack', '< 3.1'
