@@ -60,7 +60,7 @@ group :development, :test do
   gem 'fuubar', '~> 2.5', '>= 2.5.1'
   gem 'pry-byebug', '~> 3.12', require: false
   gem 'pry-rails', '~> 0.3', '>= 0.3.11'
-  gem 'rack-mini-profiler', '~> 5.0', '>= 5.0.2', require: false
+  gem 'rack-mini-profiler', '~> 6.0', require: false
   gem 'rb-readline', '~> 0.5', '>= 0.5.5', require: false
 end
 
